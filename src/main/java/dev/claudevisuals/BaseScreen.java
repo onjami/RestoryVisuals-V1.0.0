@@ -1,6 +1,5 @@
 package dev.claudevisuals;
 
-import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -23,10 +22,6 @@ public abstract class BaseScreen extends Screen {
         return value + (target - value) * (1 - (float) Math.exp(-speed * dt));
     }
 
-    protected void background(DrawContext c) {
-        c.drawTexture(RenderPipelines.GUI_TEXTURED, Draw.BG, 0, 0, 0f, 0f, w, h, 1920, 1080, 1920, 1080);
-    }
-
     @Override
     public void renderBackground(DrawContext c, int mouseX, int mouseY, float delta) { }
 
@@ -41,7 +36,6 @@ public abstract class BaseScreen extends Screen {
         long now = System.nanoTime();
         dt = last == 0 ? 0.016f : Math.min(0.05f, (now - last) / 1e9f);
         last = now;
-        before(c);
         c.getMatrices().pushMatrix();
         c.getMatrices().scale(1 / s, 1 / s);
         draw(c);
@@ -49,7 +43,6 @@ public abstract class BaseScreen extends Screen {
         Draw.alpha = 1;
     }
 
-    protected void before(DrawContext c) { }
     protected abstract void draw(DrawContext c);
     protected abstract void click();
 

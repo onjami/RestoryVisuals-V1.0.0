@@ -30,7 +30,7 @@ public class HomeScreen extends BaseScreen {
 
     @Override
     protected void draw(DrawContext c) {
-        background(c);
+        c.fill(0, 0, w, h, 0xFF1A1A1A);
         if (greeting()) {
             float t = (System.currentTimeMillis() - start) / (float) GREETING;
             int a = (int) (255 * Math.max(0.02f, Math.min(1, Math.min(t * 3, (1 - t) * 3))));
@@ -54,13 +54,18 @@ public class HomeScreen extends BaseScreen {
         Draw.text(c, "Нажмите, чтобы разблокировать", w / 2, h - px(80), 18, u, 0xDDFFFFFF);
         Draw.alpha = lift;
         if (unlocked) {
+            int ls = px(130);
+            Draw.logo(c, w / 2 - ls / 2, h / 2 - px(240), ls);
+            Draw.text(c, "Restore Visuals", w / 2, h / 2 - px(100), 36, u, 0xFFFFFFFF);
             for (int i = 0; i < 5; i++) {
                 int x = buttonX(i), y = h / 2 + (int) ((1 - lift) * px(60));
                 boolean hover = Math.hypot(mx - x, my - y) <= px(46);
                 hov[i] = ease(hov[i], hover ? 1 : 0, 14);
                 int r = px(46 + 8 * hov[i]);
-                Draw.glass(c, x - r, y - r, r * 2, r * 2, r, ((int) (0x1C + 0x22 * hov[i]) << 24) | 0xFFFFFF, true);
-                icon(c, i, x, y, 0xFF6A4A7A);
+                int red = 0xFFFF0000;
+                if (hov[i] > 0.01f) Draw.circle(c, x, y, r + px(5 * hov[i]), 0x55FF0000);
+                Draw.circle(c, x, y, r, red);
+                icon(c, i, x, y, red);
             }
             Draw.rect(c, w / 2 - px(90), h - px(30), px(180), Math.max(2, px(6)), px(3), 0xCCFFFFFF);
         }
