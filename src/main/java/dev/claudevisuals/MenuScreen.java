@@ -52,7 +52,7 @@ public class MenuScreen extends BaseScreen {
         boolean owner = name.equalsIgnoreCase("pwsdq");
         String role = owner ? "owner" : "guest";
         float ps = Math.max(1, Math.round(2 * u));
-        Draw.pixel(c, name, x + px(28), y + px(516), ps, 0xFFFFFFFF);
+        Draw.left(c, name, x + px(28), y + px(516), 18, u, 0xFFFFFFFF);
         int bw = Draw.width(role, 18, u) + px(20);
         Draw.rect(c, x + px(28), y + px(546), bw, px(26), px(13), owner ? 0xFFE0A020 : 0x55FFFFFF);
         Draw.text(c, role, x + px(28) + bw / 2, y + px(559), 18, u, 0xFFFFFFFF);
