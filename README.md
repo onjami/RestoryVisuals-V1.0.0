@@ -1,4 +1,4 @@
-# Claude Visuals 0.2.0 (Fabric, Minecraft 1.21.11)
+# Restory Visuals 1.0.0 (Fabric, Minecraft 1.21.11)
 
 Сборка ещё не проверялась компиляцией.
 
