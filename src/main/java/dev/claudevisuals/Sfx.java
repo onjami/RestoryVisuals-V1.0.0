@@ -18,8 +18,7 @@ import java.nio.file.*;
 public final class Sfx {
     private static final String[] HITS = {null, "xp", "pay", "fnaf"};
     private static PositionedSoundInstance last;
-    private static Clip clip;
-    private static String loaded = "";
+    private static final java.util.Map<String, Clip> clips = new java.util.HashMap<>();
     private static long lastHit;
 
     public static void register() {
@@ -43,41 +42,57 @@ public final class Sfx {
             if (last != null) manager.stop(last);
             last = sound(HITS[Config.hit]);
             manager.play(last);
-        } else if (Config.hit == 4) custom();
+        } else if (Config.hit == 4) custom(Config.hitFile);
     }
 
-    /** Выбор своего файла .ogg или .wav; копия хранится в папке config. */
-    public static void chooseFile() {
+    public static void death() {
+        String[] names = {null, "huss", "oh", "idi"};
+        if (Config.deathSound > 0 && Config.deathSound < 4) ui(names[Config.deathSound]);
+        else if (Config.deathSound == 4) custom(Config.deathFile);
+    }
+
+    private static void pick(String title, String[] types, String target, java.util.function.Consumer<String> done) {
         new Thread(() -> {
-            String path = TinyFileDialogs.tinyfd_openFileDialog((CharSequence) "Sound (.ogg / .wav)",
+            String path = TinyFileDialogs.tinyfd_openFileDialog((CharSequence) title,
                     (CharSequence) "", (PointerBuffer) null, (CharSequence) null, false);
             if (path == null) return;
             String lower = path.toLowerCase();
-            if (!lower.endsWith(".ogg") && !lower.endsWith(".wav")) return;
-            try {
-                String name = "restorevisuals-hit" + lower.substring(lower.length() - 4);
-                Path to = FabricLoader.getInstance().getConfigDir().resolve(name);
-                Files.copy(Path.of(path), to, StandardCopyOption.REPLACE_EXISTING);
+            for (String type : types) if (lower.endsWith(type)) try {
+                String name = target + type;
+                Files.copy(Path.of(path), FabricLoader.getInstance().getConfigDir().resolve(name), StandardCopyOption.REPLACE_EXISTING);
                 MinecraftClient.getInstance().execute(() -> {
-                    Config.hitFile = name;
-                    Config.hit = 4;
-                    loaded = "";
+                    done.accept(name);
                     Config.save();
-                    hit();
                 });
             } catch (Exception e) { System.err.println("RestoreVisuals: " + e); }
         }).start();
     }
 
-    private static void custom() {
-        if (Config.hitFile.isEmpty()) return;
+    /** Свой звук .ogg или .wav для удара или смерти. */
+    public static void chooseFile(boolean death) {
+        pick("Sound (.ogg / .wav)", new String[]{".ogg", ".wav"}, death ? "restorevisuals-death" : "restorevisuals-hit", name -> {
+            clips.remove(name);
+            if (death) { Config.deathFile = name; Config.deathSound = 4; death(); }
+            else { Config.hitFile = name; Config.hit = 4; hit(); }
+        });
+    }
+
+    public static void chooseSky() {
+        pick("Sky image (.png)", new String[]{".png"}, "restorevisuals-sky", name -> {
+            Config.sky = 8;
+            SkyImage.refresh();
+        });
+    }
+
+    private static void custom(String file) {
+        if (file.isEmpty()) return;
         try {
-            if (!loaded.equals(Config.hitFile)) {
-                if (clip != null) clip.close();
-                clip = load(FabricLoader.getInstance().getConfigDir().resolve(Config.hitFile));
-                loaded = Config.hitFile;
+            Clip clip = clips.get(file);
+            if (clip == null) {
+                clip = load(FabricLoader.getInstance().getConfigDir().resolve(file));
+                if (clip == null) return;
+                clips.put(file, clip);
             }
-            if (clip == null) return;
             clip.stop();
             clip.setFramePosition(0);
             clip.start();

@@ -46,7 +46,7 @@ public final class Hud {
             if (lines.isEmpty() && edit) lines.add("Эффекты");
             if (!lines.isEmpty()) {
                 int width = (int) (320 * u), height = (int) (36 * u), step = height + (int) (6 * u);
-                int[] at = place(c, mc, 15, sw - width - pad, pad, width, step * lines.size(), edit);
+                int[] at = place(c, mc, 15, sw - width - pad, Config.ON[22] ? (int) (204 * u) : pad, width, step * lines.size(), edit);
                 for (int i = 0; i < lines.size(); i++) {
                     Draw.rect(c, at[0], at[1] + i * step, width, height, radius, back);
                     Draw.left(c, lines.get(i), at[0] + pad, at[1] + i * step + height / 2, 18, u, 0xFFFFFFFF);
@@ -152,6 +152,11 @@ public final class Hud {
                 Draw.rect(c, at[0], at[1] + (int) (6 * u) + i * line, (int) (4 * u), line, 0, Config.THEMES[Config.theme]);
                 Draw.left(c, names.get(i), at[0] + (int) (14 * u), at[1] + (int) (6 * u) + i * line + line / 2, 18, u, 0xFFFFFFFF);
             }
+        }
+        if (Config.ON[22]) {
+            int size = (int) (180 * u);
+            int[] at = place(c, mc, 22, mc.getWindow().getFramebufferWidth() - size - (int) (12 * u), (int) (12 * u), size, size, edit);
+            MiniMap.draw(c, mc, at[0], at[1], size, u);
         }
         if (Config.ON[4]) {
             int half = (int) (200 * u), high = (int) (44 * u);

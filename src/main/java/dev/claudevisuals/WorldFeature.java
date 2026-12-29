@@ -1,6 +1,7 @@
 package dev.claudevisuals;
 
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
@@ -28,6 +29,15 @@ public class WorldFeature<S extends LivingEntityRenderState, M extends EntityMod
                     (entry, v) -> cone(entry, v, 0.6f, -0.48f, 0f, -0.9f, color, 170));
             matrices.pop();
         }
+        if (Config.ON[20] && mc.player != null && state instanceof PlayerEntityRenderState owner
+                && owner.id == mc.player.getId() && getContextModel() instanceof BipedEntityModel<?> model) {
+            matrices.push();
+            model.body.applyTransform(matrices);
+            float flap = (float) Math.sin(System.currentTimeMillis() % 2400 / 2400.0 * Math.PI * 2);
+            queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(Draw.id("textures/wing.png")),
+                    (entry, v) -> wings(entry, v, 0.45f + 0.25f * flap, light));
+            matrices.pop();
+        }
         long age = System.currentTimeMillis() - Effects.hitAt;
         var target = Effects.target;
         if (!Config.ON[17] || target == null || age > 700 || Math.abs(state.x - target.getX()) > 0.6
@@ -36,6 +46,26 @@ public class WorldFeature<S extends LivingEntityRenderState, M extends EntityMod
         // в пространстве модели ноги находятся на высоте 1.5
         queue.submitCustom(matrices, RenderLayers.lightning(), (entry, v) ->
                 cone(entry, v, radius, 1.46f, radius - 0.12f, 1.46f, color, (int) (230 * (1 - t))));
+    }
+
+    /** Два крыла по два сегмента: всего 4 полигона. */
+    private static void wings(MatrixStack.Entry e, VertexConsumer v, float angle, int light) {
+        for (int side = -1; side <= 1; side += 2) {
+            float x0 = side * 0.08f, z0 = 0.16f;
+            float x1 = x0 + side * 0.7f * (float) Math.cos(angle), z1 = z0 + 0.7f * (float) Math.sin(angle);
+            float x2 = x1 + side * 0.7f * (float) Math.cos(angle * 1.5f), z2 = z1 + 0.7f * (float) Math.sin(angle * 1.5f);
+            quad(e, v, x0, z0, x1, z1, 0f, 0.5f, light);
+            quad(e, v, x1, z1, x2, z2, 0.5f, 1f, light);
+        }
+    }
+
+    private static void quad(MatrixStack.Entry e, VertexConsumer v, float xa, float za, float xb, float zb,
+                             float ua, float ub, int light) {
+        float top = -0.35f, bottom = 1.05f;
+        float[][] q = {{xa, top, za, ua, 0}, {xb, top, zb, ub, 0}, {xb, bottom, zb, ub, 1}, {xa, bottom, za, ua, 1}};
+        for (float[] p : q)
+            v.vertex(e, p[0], p[1], p[2]).color(255, 255, 255, 255).texture(p[3], p[4])
+                    .overlay(OverlayTexture.DEFAULT_UV).light(light).normal(e, 0, -1, 0);
     }
 
     /** Пояс от внешнего радиуса к внутреннему: конус или плоское кольцо. */

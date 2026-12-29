@@ -45,6 +45,7 @@ public final class Effects {
         if (now && !dead) {
             Config.death = mc.player.getX() + "," + mc.player.getZ() + "," + mc.world.getRegistryKey().getValue();
             Config.save();
+            Sfx.death();
         }
         dead = now;
     }

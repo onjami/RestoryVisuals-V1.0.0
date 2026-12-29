@@ -26,7 +26,14 @@ public final class Config {
         {"HUD", "Target Info", "Цель под прицелом"},
         {"Visuals", "Hit Circle", "Круг под целью"},
         {"Visuals", "China Hat", "Видно от 3-го лица (F5)"}, {"HUD", "Modules", "Список включённого"},
-        {"Utility", "ESP (тест)", "Только одиночный мир"}};
+        {"Cosmetics", "Angel Wings", "Видно от 3-го лица (F5)"},
+        {"Visuals", "Death Sound", ""}, {"Visuals", "Mini Map", "Карта справа сверху"}};
+    public static final String[] DEATH_NAMES = {"Выкл", "Huss huss huss", "Oh shit", "Иди нафиг", "Свой звук"};
+    public static final String[] LOGO_NAMES = {"Красный", "Перелив", "Белый", "Голубой", "Фиолетовый", "Зеленый", "Желтый"};
+    public static final int[] LOGO_COLORS = {0xFF0000, 0, 0xFFFFFF, 0x40D0FF, 0xB060FF, 0x34C759, 0xFFCC00};
+    public static int deathSound = 0, logoMode = 0;
+    public static String deathFile = "";
+    public static boolean snow = true;
     public static final String[] STYLE_NAMES = {"Default", "Сверху", "Столбцы"};
     public static final int[] binds = new int[FEATURES.length];
     public static int style = 0;
@@ -34,8 +41,8 @@ public final class Config {
     public static final Properties pos = new Properties(); // места панелей HUD
     public static final String[] SWING_NAMES = {"Default", "Mode 1", "Mode 2"};
     public static int swing = 0;
-    public static final String[] SKY_NAMES = {"Выкл", "Черный", "Красный", "Зеленый", "Кастом"};
-    public static final int[] SKY_COLORS = {0, 0x000000, 0xB00000, 0x008A20};
+    public static final String[] SKY_NAMES = {"Выкл", "Черный", "Красный", "Зеленый", "Свой цвет", "Волны", "Лед", "Неон", "Своя PNG"};
+    public static final int[] SKY_COLORS = {0, 0x000000, 0xB00000, 0x008A20, 0, 0x4A4A4A, 0x1D424B, 0x3A1451, 0x202020};
     public static final String[] HIT_NAMES = {"Выкл", "WindowsXP Error", "Apple Pay", "FNaF 2", "Свой звук"};
     public static int sky = 0, skyRgb = 0x5030A0, hit = 0;
     public static String hitFile = "";
@@ -76,6 +83,12 @@ public final class Config {
             for (int i = 0; i < binds.length; i++) binds[i] = Integer.parseInt(p.getProperty("bind" + i, "0"));
         } catch (NumberFormatException ignored) { }
         death = p.getProperty("death", "");
+        deathFile = p.getProperty("deathFile", "");
+        snow = Boolean.parseBoolean(p.getProperty("snow", "true"));
+        try {
+            deathSound = Math.floorMod(Integer.parseInt(p.getProperty("deathSound", "0")), DEATH_NAMES.length);
+            logoMode = Math.floorMod(Integer.parseInt(p.getProperty("logoMode", "0")), LOGO_NAMES.length);
+        } catch (NumberFormatException ignored) { }
         for (int i = 0; i < ON.length; i++) ON[i] = Boolean.parseBoolean(p.getProperty(FEATURES[i][1], "false"));
     }
 
@@ -84,6 +97,10 @@ public final class Config {
         p.setProperty("zone", "" + zone);
         p.setProperty("style", "" + style);
         p.setProperty("death", death);
+        p.setProperty("deathFile", deathFile);
+        p.setProperty("snow", "" + snow);
+        p.setProperty("deathSound", "" + deathSound);
+        p.setProperty("logoMode", "" + logoMode);
         for (int i = 0; i < binds.length; i++) p.setProperty("bind" + i, "" + binds[i]);
         p.setProperty("ratio", "" + ratio);
         p.setProperty("sky", "" + sky);
@@ -100,12 +117,7 @@ public final class Config {
         catch (Exception e) { System.err.println("ClaudeVisuals: не сохранено: " + e); }
     }
 
-    /** ESP видит в меню только владелец. */
-    public static boolean visible(int i) {
-        return i != 20 || net.minecraft.client.MinecraftClient.getInstance().getSession().getUsername().equalsIgnoreCase("pwsdq");
-    }
-
-    public static boolean toggleable(int i) { return i != 2 && (i < 11 || i > 13); }
+    public static boolean toggleable(int i) { return i != 2 && (i < 11 || i > 13) && i != 21; }
 
     public static void flip(int i) {
         ON[i] = !ON[i];

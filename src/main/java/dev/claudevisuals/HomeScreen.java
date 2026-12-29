@@ -12,7 +12,7 @@ public class HomeScreen extends BaseScreen {
     private static boolean greeted, unlocked;
     private long start;
     private final java.util.List<float[]> flakes = new java.util.ArrayList<>(); // x, y, скорость, фаза
-    private final float[][] piles = new float[5][24];
+    private final float[][] piles = new float[5][12];
     private final java.util.Random random = new java.util.Random();
     private float lift, show;
     private final float[] hov = new float[5];
@@ -69,44 +69,43 @@ public class HomeScreen extends BaseScreen {
                 icon(c, i, x, y, red);
             }
             snow(c);
+            Draw.rect(c, px(24), h - px(70), px(200), px(46), px(10), 0xFF2A2A2A);
+            Draw.text(c, Config.snow ? "Снег: вкл" : "Снег: выкл", px(124), h - px(47), 18, u, 0xFFFFFFFF);
             Draw.rect(c, w / 2 - px(90), h - px(30), px(180), Math.max(2, px(6)), px(3), 0xCCFFFFFF);
         }
         Draw.alpha = 1;
     }
 
     private void snow(DrawContext c) {
-        if (flakes.size() < 220 && random.nextFloat() < dt * 70)
-            flakes.add(new float[]{random.nextFloat() * w, -5, 70 + random.nextFloat() * 90, random.nextFloat() * 6});
-        int r = px(46), cy = h / 2;
+        if (!Config.snow) return;
+        if (flakes.size() < 70 && random.nextFloat() < dt * 25)
+            flakes.add(new float[]{random.nextFloat() * w, -5, 80 + random.nextFloat() * 90, random.nextFloat() * 6});
+        int r = px(46), cy = h / 2, size = Math.max(2, px(5));
         for (var it = flakes.iterator(); it.hasNext(); ) {
             float[] f = it.next();
             f[1] += f[2] * u * dt;
-            f[3] += dt;
-            f[0] += (float) Math.sin(f[3]) * 20 * u * dt;
             boolean landed = f[1] > h;
-            for (int i = 0; i < 5 && !landed; i++) {
+            if (!landed && Math.abs(f[1] - cy) < r + px(24)) for (int i = 0; i < 5; i++) {
                 float dx = f[0] - buttonX(i);
                 if (Math.abs(dx) >= r * 0.92f) continue;
-                int col = (int) ((dx + r) / (2f * r) * 24);
+                int col = (int) ((dx + r) / (2f * r) * 12);
                 float surface = cy - (float) Math.sqrt(r * r - dx * dx) - piles[i][col];
                 if (f[1] >= surface && f[1] < surface + px(14)) {
-                    for (int k = -2; k <= 2; k++) {
-                        int n = col + k;
-                        if (n >= 1 && n < 23) piles[i][n] = Math.min(px(16), piles[i][n] + (3 - Math.abs(k)) * 0.5f * u);
-                    }
+                    for (int n = Math.max(1, col - 1); n <= Math.min(10, col + 1); n++)
+                        piles[i][n] = Math.min(px(16), piles[i][n] + (n == col ? 2 : 1) * u);
                     landed = true;
                 }
             }
             if (landed) it.remove();
-            else Draw.circle(c, (int) f[0], (int) f[1], Math.max(2, px(3)), 0xDDFFFFFF);
+            else c.fill((int) f[0], (int) f[1], (int) f[0] + size, (int) f[1] + size, 0xCCFFFFFF);
         }
         for (int i = 0; i < 5; i++)
-            for (int col = 0; col < 24; col++) {
+            for (int col = 0; col < 12; col++) {
                 if (piles[i][col] < 1) continue;
-                int x0 = buttonX(i) - r + col * 2 * r / 24, x1 = buttonX(i) - r + (col + 1) * 2 * r / 24;
+                int x0 = buttonX(i) - r + col * 2 * r / 12, x1 = buttonX(i) - r + (col + 1) * 2 * r / 12;
                 float dx = (x0 + x1) / 2f - buttonX(i);
                 int base = cy - (int) Math.sqrt(Math.max(0, r * r - dx * dx));
-                c.fill(x0, base - (int) piles[i][col], x1, base + px(3), 0xFFF4F8FF);
+                c.fill(x0, base - (int) piles[i][col], x1, base + px(4), 0xFFF4F8FF);
             }
     }
 
@@ -157,6 +156,11 @@ public class HomeScreen extends BaseScreen {
     @Override
     protected void click() {
         if (advance()) return;
+        if (over(px(24), h - px(70), px(200), px(46))) {
+            Config.snow = !Config.snow;
+            Config.save();
+            return;
+        }
         for (int i = 0; i < 5; i++) {
             if (Math.hypot(mx - buttonX(i), my - h / 2) > px(46)) continue;
             Sfx.ui("click");

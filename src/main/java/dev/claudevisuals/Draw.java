@@ -60,7 +60,16 @@ public final class Draw {
     }
 
     public static void logo(DrawContext c, int x, int y, int s) {
-        c.drawTexture(RenderPipelines.GUI_TEXTURED, LOGO, x, y, 0f, 0f, s, s, 256, 256, 256, 256);
+        int a = (int) (Math.max(0, Math.min(1, alpha)) * 255) << 24;
+        boolean shimmer = Config.logoMode == 1;
+        int slices = shimmer ? 16 : 1;
+        for (int i = 0; i < slices; i++) { // перелив: у каждой полоски свой оттенок
+            int from = s * i / slices, to = s * (i + 1) / slices;
+            int rgb = shimmer ? java.awt.Color.HSBtoRGB((System.currentTimeMillis() % 4000) / 4000f + i / 32f, 0.8f, 1f)
+                    : Config.LOGO_COLORS[Config.logoMode];
+            c.drawTexture(RenderPipelines.GUI_TEXTURED, LOGO, x + from, y, i * 256f / slices, 0f,
+                    to - from, s, 256 / slices, 256, 256, 256, a | (rgb & 0xFFFFFF));
+        }
     }
 
     private static int scale(int size, float u) { return Math.max(1, Math.round(size * u / 9f)); }
