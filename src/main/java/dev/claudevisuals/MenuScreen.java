@@ -129,7 +129,7 @@ public class MenuScreen extends BaseScreen {
             } else {
                 for (int i = 0; i < Config.FEATURES.length; i++)
                     if (Config.FEATURES[i][0].equals(heads[k]) && Config.FEATURES[i][1].toLowerCase().contains(query.toLowerCase()))
-                        row = { if (skip-- > 0) continue; if (row < y + px(580)) row = cell(c, i, cx + px(6), row, px(138)); }
+                        { if (skip-- > 0) continue; if (row < y + px(580)) row = cell(c, i, cx + px(6), row, px(138)); }
                 if (k == 2) button(c, Config.ZONES[Config.zone][1], cx + px(8), row, px(134), false, () -> zoneStep(1));
             }
         }
