@@ -54,9 +54,10 @@ public class HomeScreen extends BaseScreen {
         Draw.text(c, "Нажмите, чтобы разблокировать", w / 2, h - px(80), 18, u, 0xDDFFFFFF);
         Draw.alpha = lift;
         if (unlocked) {
-            int ls = px(130);
-            Draw.logo(c, w / 2 - ls / 2, h / 2 - px(240), ls);
-            Draw.text(c, "Restore Visuals", w / 2, h / 2 - px(100), 36, u, 0xFFFFFFFF);
+            int ls = px(120), gap = px(24);
+            int lx = w / 2 - (ls + gap + Draw.width("Restore Visuals", 36, u)) / 2;
+            Draw.logo(c, lx, h / 2 - px(215), ls);
+            Draw.left(c, "Restore Visuals", lx + ls + gap, h / 2 - px(155), 36, u, 0xFFFFFFFF);
             for (int i = 0; i < 5; i++) {
                 int x = buttonX(i), y = h / 2 + (int) ((1 - lift) * px(60));
                 boolean hover = Math.hypot(mx - x, my - y) <= px(46);
@@ -121,6 +122,7 @@ public class HomeScreen extends BaseScreen {
         if (advance()) return;
         for (int i = 0; i < 5; i++) {
             if (Math.hypot(mx - buttonX(i), my - h / 2) > px(46)) continue;
+            Sfx.ui("click");
             switch (i) {
                 case 0 -> client.setScreen(new SelectWorldScreen(this));
                 case 1 -> client.setScreen(new MultiplayerScreen(this));

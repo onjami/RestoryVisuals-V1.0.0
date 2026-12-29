@@ -14,6 +14,7 @@ public class ClaudeVisuals implements ClientModInitializer {
     public void onInitializeClient() {
         Config.load();
         Hud.register();
+        Sfx.register();
         KeyBinding menu = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.claudevisuals.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT,
                 KeyBinding.Category.create(Identifier.of("claudevisuals", "main"))));

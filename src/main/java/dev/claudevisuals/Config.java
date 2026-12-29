@@ -19,7 +19,18 @@ public final class Config {
         {"Visuals", "Ratio", ""}, {"Visuals", "View model", "Положение руки"}, {"Visuals", "Compass", "Компас сверху"},
         {"Utility", "FPS", "Счётчик кадров"}, {"Utility", "Coordinates", "Ваши координаты"},
         {"Optimization", "Potato Graphics", "Простая графика"}, {"Optimization", "FPS Optimization", "Без лимита FPS"},
-        {"Optimization", "Remove Effects", "Без эффектов"}, {"Optimization", "Remove sounds", "Выключить звук"}};
+        {"Optimization", "Remove Effects", "Без эффектов"}, {"Optimization", "Remove sounds", "Выключить звук"},
+        {"Themes", "SkyBox", ""}, {"Visuals", "Звуки удара", ""},
+        {"Visuals", "Swing Animation", ""},
+        {"HUD", "Inventory", "Ваш инвентарь"}, {"HUD", "Effects", "Действующие эффекты"},
+        {"HUD", "Target Info", "Цель под прицелом"}};
+    public static final String[] SWING_NAMES = {"Default", "Mode 1", "Mode 2"};
+    public static int swing = 0;
+    public static final String[] SKY_NAMES = {"Выкл", "Черный", "Красный", "Зеленый", "Кастом"};
+    public static final int[] SKY_COLORS = {0, 0x000000, 0xB00000, 0x008A20};
+    public static final String[] HIT_NAMES = {"Выкл", "WindowsXP Error", "Apple Pay", "FNaF 2", "Свой звук"};
+    public static int sky = 0, skyRgb = 0x5030A0, hit = 0;
+    public static String hitFile = "";
     public static final boolean[] ON = new boolean[FEATURES.length];
     public static final int[] THEMES = {0xFFFF0000, 0xFF34C759, 0xFF0A84FF, 0xFFBF5AF2, 0xFFFF9F0A};
     public static final String[] RATIO_NAMES = {"Выкл", "4:3", "16:9", "16:10"};
@@ -42,6 +53,14 @@ public final class Config {
             ratio = Math.floorMod(Integer.parseInt(p.getProperty("ratio", "0")), RATIOS.length);
             for (int i = 0; i < 3; i++) HAND[i] = Float.parseFloat(p.getProperty("hand" + i, "0"));
         } catch (NumberFormatException ignored) { }
+        try {
+            sky = Math.floorMod(Integer.parseInt(p.getProperty("sky", "0")), SKY_NAMES.length);
+            skyRgb = Integer.parseInt(p.getProperty("skyRgb", "" + 0x5030A0)) & 0xFFFFFF;
+            hit = Math.floorMod(Integer.parseInt(p.getProperty("hit", "0")), HIT_NAMES.length);
+        } catch (NumberFormatException ignored) { }
+        hitFile = p.getProperty("hitFile", "");
+        try { swing = Math.floorMod(Integer.parseInt(p.getProperty("swing", "0")), SWING_NAMES.length); }
+        catch (NumberFormatException ignored) { }
         for (String k : p.stringPropertyNames()) if (k.startsWith("orig.")) orig.setProperty(k.substring(5), p.getProperty(k));
         for (int i = 0; i < ON.length; i++) ON[i] = Boolean.parseBoolean(p.getProperty(FEATURES[i][1], "false"));
     }
@@ -50,6 +69,11 @@ public final class Config {
         Properties p = new Properties();
         p.setProperty("zone", "" + zone);
         p.setProperty("ratio", "" + ratio);
+        p.setProperty("sky", "" + sky);
+        p.setProperty("skyRgb", "" + skyRgb);
+        p.setProperty("hit", "" + hit);
+        p.setProperty("hitFile", hitFile);
+        p.setProperty("swing", "" + swing);
         for (int i = 0; i < 3; i++) p.setProperty("hand" + i, "" + HAND[i]);
         for (String k : orig.stringPropertyNames()) p.setProperty("orig." + k, orig.getProperty(k));
         p.setProperty("theme", "" + theme);
@@ -57,6 +81,8 @@ public final class Config {
         try (var out = Files.newBufferedWriter(file())) { p.store(out, null); }
         catch (Exception e) { System.err.println("ClaudeVisuals: не сохранено: " + e); }
     }
+
+    public static int skyColor() { return sky == 4 ? skyRgb : SKY_COLORS[sky]; }
 
     public static ZonedDateTime now() { return ZonedDateTime.now(ZoneId.of(ZONES[zone][0])); }
 }

@@ -10,14 +10,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MenuScreen extends BaseScreen {
-    private static final String[] TABS = {"Search", "Categories", "Visuals", "Utility", "Configs", "Themes", "Optimization"};
+    private static final String[] TABS = {"Search", "Categories", "Visuals", "Utility", "Configs", "Themes", "Optimization", "HUD"};
     private static int tab = 2;
     private final Screen parent;
     private final float[] knob = new float[Config.FEATURES.length];
     private final List<Hit> hits = new ArrayList<>();
     private String query = "";
     private float open, pop;
-    private final float[] sel = new float[7];
+    private final float[] sel = new float[8];
     private int popup; // 0 нет, 1 Ratio, 2 View model
 
     private record Hit(int x, int y, int w, int h, Runnable run) { }
@@ -25,6 +25,14 @@ public class MenuScreen extends BaseScreen {
     public MenuScreen(Screen parent) {
         this.parent = parent;
         for (int i = 0; i < knob.length; i++) knob[i] = Config.ON[i] ? 1 : 0;
+    }
+
+    private boolean opened;
+
+    @Override
+    protected void init() {
+        if (!opened) Sfx.ui("open");
+        opened = true;
     }
 
     @Override
@@ -51,7 +59,6 @@ public class MenuScreen extends BaseScreen {
         String name = client.getSession().getUsername();
         boolean owner = name.equalsIgnoreCase("pwsdq");
         String role = owner ? "owner" : "guest";
-        float ps = Math.max(1, Math.round(2 * u));
         Draw.left(c, name, x + px(28), y + px(516), 18, u, 0xFFFFFFFF);
         int bw = Draw.width(role, 18, u) + px(20);
         Draw.rect(c, x + px(28), y + px(546), bw, px(26), px(13), owner ? 0xFFE0A020 : 0x55FFFFFF);
@@ -70,14 +77,14 @@ public class MenuScreen extends BaseScreen {
                     if (row < y + px(520) && Config.FEATURES[i][1].toLowerCase().contains(query.toLowerCase())) row = feature(c, i, cx, row, cw);
             }
             case 1 -> {
-                for (int i : new int[]{2, 3, 6}) {
+                for (int i : new int[]{2, 7, 3, 6}) {
                     int t = i;
-                    card(c, cx, row, cw, TABS[i], i == 2 ? "Внешний вид" : i == 3 ? "Информация" : "Производительность");
-                    hits.add(new Hit(cx, row, cw, px(68), () -> tab = t));
-                    row += px(78);
+                    card(c, cx, row, cw, TABS[i], i == 2 ? "Внешний вид" : i == 3 ? "Информация" : i == 7 ? "Панели на экране" : "Производительность");
+                    hits.add(new Hit(cx, row, cw, px(60), () -> tab = t));
+                    row += px(70);
                 }
             }
-            case 2, 3, 6 -> {
+            case 2, 3, 6, 7 -> {
                 for (int i = 0; i < Config.FEATURES.length; i++)
                     if (Config.FEATURES[i][0].equals(TABS[tab])) row = feature(c, i, cx, row, cw);
                 if (tab == 3) {
@@ -94,10 +101,13 @@ public class MenuScreen extends BaseScreen {
             }
             case 4 -> {
                 card(c, cx, row, cw, "Сбросить настройки", "Нажмите: всё вернётся по умолчанию");
-                hits.add(new Hit(cx, row, cw, px(68), () -> {
+                hits.add(new Hit(cx, row, cw, px(60), () -> {
                     for (int i = 7; i <= 10; i++) Optimizer.apply(i, false);
                     java.util.Arrays.fill(Config.ON, false);
                     Config.ratio = 0;
+                    Config.sky = 0;
+                    Config.hit = 0;
+                    Config.swing = 0;
                     java.util.Arrays.fill(Config.HAND, 0);
                     Config.zone = 1;
                     Config.theme = 0;
@@ -112,6 +122,7 @@ public class MenuScreen extends BaseScreen {
                     Draw.circle(c, ox, oy, px(22), Config.THEMES[i]);
                     hits.add(new Hit(ox - px(27), oy - px(27), px(54), px(54), () -> { Config.theme = t; Config.save(); }));
                 }
+                feature(c, 11, cx, row + px(160), cw);
             }
             default -> { }
         }
@@ -120,30 +131,34 @@ public class MenuScreen extends BaseScreen {
     }
 
     private void card(DrawContext c, int x, int y, int cw, String title, String sub) {
-        Draw.rect(c, x, y, cw, px(68), px(20), over(x, y, cw, px(68)) ? 0x2EFFFFFF : 0x1CFFFFFF);
-        Draw.left(c, title, x + px(18), y + px(23), 18, u * 1.1f, 0xFFFFFFFF);
-        Draw.left(c, sub, x + px(18), y + px(48), 18, u * 0.9f, 0x99FFFFFF);
+        Draw.rect(c, x, y, cw, px(60), px(20), over(x, y, cw, px(60)) ? 0x2EFFFFFF : 0x1CFFFFFF);
+        Draw.left(c, title, x + px(18), y + px(19), 18, u * 1.1f, 0xFFFFFFFF);
+        Draw.left(c, sub, x + px(18), y + px(42), 18, u * 0.9f, 0x99FFFFFF);
     }
 
     private int feature(DrawContext c, int i, int x, int y, int cw) {
-        card(c, x, y, cw, Config.FEATURES[i][1], i == 2 ? "Сейчас: " + Config.RATIO_NAMES[Config.ratio] : Config.FEATURES[i][2]);
-        if (i == 2) {
-            Draw.left(c, "›", x + cw - px(40), y + px(34), 36, u, 0xFFFFFFFF);
-            hits.add(new Hit(x, y, cw, px(68), () -> popup = 1));
-            return y + px(76);
+        card(c, x, y, cw, Config.FEATURES[i][1], i == 2 ? "Сейчас: " + Config.RATIO_NAMES[Config.ratio]
+                : i == 11 ? "Сейчас: " + Config.SKY_NAMES[Config.sky]
+                : i == 12 ? "Сейчас: " + Config.HIT_NAMES[Config.hit]
+                : i == 13 ? "Сейчас: " + Config.SWING_NAMES[Config.swing] : Config.FEATURES[i][2]);
+        if (i == 2 || (i >= 11 && i <= 13)) {
+            Draw.left(c, "›", x + cw - px(40), y + px(30), 36, u, 0xFFFFFFFF);
+            hits.add(new Hit(x, y, cw, px(60), () -> popup = i == 2 ? 1 : i - 8));
+            return y + px(66);
         }
         knob[i] = ease(knob[i], Config.ON[i] ? 1 : 0, 16);
-        Draw.toggle(c, x + cw - px(82), y + px(18), px(62), px(34), knob[i], Config.THEMES[Config.theme]);
+        Draw.toggle(c, x + cw - px(82), y + px(13), px(62), px(34), knob[i], Config.THEMES[Config.theme]);
         Runnable flip = () -> {
             Config.ON[i] = !Config.ON[i];
+            Sfx.ui(Config.ON[i] ? "on" : "off");
             if (i >= 7) Optimizer.apply(i, Config.ON[i]);
             Config.save();
         };
         if (i == 3) { // переключатель отдельно, остальная карточка открывает настройки
-            hits.add(new Hit(x + cw - px(90), y, px(90), px(68), flip));
-            hits.add(new Hit(x, y, cw - px(90), px(68), () -> popup = 2));
-        } else hits.add(new Hit(x, y, cw, px(68), flip));
-        return y + px(76);
+            hits.add(new Hit(x + cw - px(90), y, px(90), px(60), flip));
+            hits.add(new Hit(x, y, cw - px(90), px(60), () -> popup = 2));
+        } else hits.add(new Hit(x, y, cw, px(60), flip));
+        return y + px(66);
     }
 
     private void button(DrawContext c, String label, int x, int y, int bw, boolean active, Runnable run) {
@@ -158,13 +173,21 @@ public class MenuScreen extends BaseScreen {
         c.fill(0, 0, w, h, 0x99000000);
         int x = w / 2 - px(200), y = h / 2 - px(150) + (int) ((1 - pop) * px(24));
         Draw.rect(c, x, y, px(400), px(300), px(20), 0xFF262626);
-        Draw.text(c, popup == 1 ? "Ratio" : "View model", w / 2, y + px(30), 26, u, 0xFFFFFFFF);
+        Draw.text(c, popup == 1 ? "Ratio" : popup == 2 ? "View model" : popup == 3 ? "SkyBox" : popup == 4 ? "Звуки удара" : "Swing Animation", w / 2, y + px(30), 26, u, 0xFFFFFFFF);
         if (popup == 1) {
             for (int i = 0; i < Config.RATIO_NAMES.length; i++) {
                 int t = i;
                 button(c, Config.RATIO_NAMES[i], x + px(40), y + px(64 + i * 54), px(320), Config.ratio == i,
                         () -> { Config.ratio = t; Config.save(); popup = 0; });
             }
+        } else if (popup == 5) {
+            for (int i = 0; i < Config.SWING_NAMES.length; i++) {
+                int t = i;
+                button(c, Config.SWING_NAMES[i], x + px(40), y + px(64 + i * 54), px(320), Config.swing == i,
+                        () -> { Config.swing = t; Config.save(); popup = 0; });
+            }
+        } else if (popup >= 3) {
+            chooser(c, x, y);
         } else {
             String[] names = {"X", "Y", "Z"};
             for (int i = 0; i < 3; i++) {
@@ -179,6 +202,36 @@ public class MenuScreen extends BaseScreen {
         }
         hits.add(new Hit(0, 0, w, Math.max(0, y), () -> popup = 0));
         hits.add(new Hit(0, y + px(300), w, h, () -> popup = 0));
+    }
+
+    private void chooser(DrawContext c, int x, int y) {
+        boolean sky = popup == 3;
+        String[] names = sky ? Config.SKY_NAMES : Config.HIT_NAMES;
+        for (int i = 0; i < names.length; i++) {
+            int t = i, by = y + px(56 + i * 36);
+            boolean active = (sky ? Config.sky : Config.hit) == i;
+            Draw.rect(c, x + px(30), by, px(340), px(32), px(8), active ? 0xFFFF0000 : 0xFF333333);
+            Draw.text(c, names[i], w / 2, by + px(16), 18, u, 0xFFFFFFFF);
+            if (sky && i > 0) Draw.rect(c, x + px(36), by + px(4), px(24), px(24), px(4),
+                    0xFF000000 | (i == 4 ? Config.skyRgb : Config.SKY_COLORS[i]));
+            hits.add(new Hit(x + px(30), by, px(340), px(32), () -> {
+                if (sky) Config.sky = t;
+                else if (t == 4) Sfx.chooseFile();
+                else { Config.hit = t; Sfx.hit(); }
+                Config.save();
+            }));
+        }
+        if (sky && Config.sky == 4) { // свой цвет: нажатие прибавляет канал по кругу
+            String[] ch = {"R", "G", "B"};
+            for (int i = 0; i < 3; i++) {
+                int shift = 16 - i * 8, v = (Config.skyRgb >> shift) & 255;
+                button(c, ch[i] + " " + v, x + px(30 + i * 115), y + px(244), px(110), false, () -> {
+                    int next = v >= 255 ? 0 : Math.min(255, v + 17);
+                    Config.skyRgb = (Config.skyRgb & ~(255 << shift)) | (next << shift);
+                    Config.save();
+                });
+            }
+        }
     }
 
     private void hand(int axis, float step) {
@@ -217,6 +270,11 @@ public class MenuScreen extends BaseScreen {
                 Draw.circle(c, x - px(5), y + px(4), px(4), col);
                 Draw.circle(c, x + px(5), y + px(4), px(4), col);
             }
+            case 7 -> {
+                Draw.rect(c, x - px(10), y - px(8), px(20), px(13), px(3), col);
+                Draw.rect(c, x - px(7), y - px(5), px(14), px(7), 1, bg);
+                Draw.rect(c, x - px(6), y + px(7), px(12), px(3), 1, col);
+            }
             default -> {
                 for (int d = 0; d <= px(10); d++) {
                     c.fill(x + px(3) - d / 2, y - px(10) + d, x + px(6) - d / 2, y - px(9) + d, col);
@@ -230,7 +288,7 @@ public class MenuScreen extends BaseScreen {
     @Override
     protected void click() {
         for (Hit hit : hits)
-            if (over(hit.x, hit.y, hit.w, hit.h)) { hit.run.run(); return; }
+            if (over(hit.x, hit.y, hit.w, hit.h)) { Sfx.ui("click"); hit.run.run(); return; }
     }
 
     @Override
