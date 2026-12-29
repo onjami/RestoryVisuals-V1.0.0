@@ -1,4 +1,4 @@
-# Restore Visuals 0.3.0 (Fabric, Minecraft 1.21.11)
+# Restore Visuals-V1.0.4 (Fabric, Minecraft 1.21.11)
 
 Сборка ещё не проверялась компиляцией.
 
