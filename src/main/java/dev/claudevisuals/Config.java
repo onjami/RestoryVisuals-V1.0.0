@@ -24,7 +24,12 @@ public final class Config {
         {"Visuals", "Swing Animation", ""},
         {"HUD", "Inventory", "Ваш инвентарь"}, {"HUD", "Effects", "Действующие эффекты"},
         {"HUD", "Target Info", "Цель под прицелом"},
-        {"Visuals", "Hit Circle", "Круг под целью"}};
+        {"Visuals", "Hit Circle", "Круг под целью"},
+        {"Visuals", "China Hat", "Видно от 3-го лица (F5)"}, {"HUD", "Modules", "Список включённого"}};
+    public static final String[] STYLE_NAMES = {"Default", "Сверху", "Столбцы"};
+    public static final int[] binds = new int[FEATURES.length];
+    public static int style = 0;
+    public static String death = "";
     public static final Properties pos = new Properties(); // места панелей HUD
     public static final String[] SWING_NAMES = {"Default", "Mode 1", "Mode 2"};
     public static int swing = 0;
@@ -65,12 +70,20 @@ public final class Config {
         catch (NumberFormatException ignored) { }
         for (String k : p.stringPropertyNames()) if (k.startsWith("orig.")) orig.setProperty(k.substring(5), p.getProperty(k));
         for (String k : p.stringPropertyNames()) if (k.startsWith("pos.")) pos.setProperty(k.substring(4), p.getProperty(k));
+        try {
+            style = Math.floorMod(Integer.parseInt(p.getProperty("style", "0")), 3);
+            for (int i = 0; i < binds.length; i++) binds[i] = Integer.parseInt(p.getProperty("bind" + i, "0"));
+        } catch (NumberFormatException ignored) { }
+        death = p.getProperty("death", "");
         for (int i = 0; i < ON.length; i++) ON[i] = Boolean.parseBoolean(p.getProperty(FEATURES[i][1], "false"));
     }
 
     public static void save() {
         Properties p = new Properties();
         p.setProperty("zone", "" + zone);
+        p.setProperty("style", "" + style);
+        p.setProperty("death", death);
+        for (int i = 0; i < binds.length; i++) p.setProperty("bind" + i, "" + binds[i]);
         p.setProperty("ratio", "" + ratio);
         p.setProperty("sky", "" + sky);
         p.setProperty("skyRgb", "" + skyRgb);
@@ -84,6 +97,14 @@ public final class Config {
         for (int i = 0; i < ON.length; i++) p.setProperty(FEATURES[i][1], "" + ON[i]);
         try (var out = Files.newBufferedWriter(file())) { p.store(out, null); }
         catch (Exception e) { System.err.println("ClaudeVisuals: не сохранено: " + e); }
+    }
+
+    public static boolean toggleable(int i) { return i != 2 && (i < 11 || i > 13); }
+
+    public static void flip(int i) {
+        ON[i] = !ON[i];
+        if (i >= 7 && i <= 10) Optimizer.apply(i, ON[i]);
+        save();
     }
 
     public static int skyColor() { return sky == 4 ? skyRgb : SKY_COLORS[sky]; }

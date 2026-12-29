@@ -24,7 +24,7 @@ public final class Sfx {
 
     public static void register() {
         AttackEntityCallback.EVENT.register((player, world, hand, entity, result) -> {
-            if (world.isClient() && Config.ON[17]) HitCircle.add(entity);
+            if (world.isClient() && Config.ON[17]) Effects.hit(entity);
             if (world.isClient() && System.currentTimeMillis() - lastHit > 150) hit();
             return ActionResult.PASS;
         });

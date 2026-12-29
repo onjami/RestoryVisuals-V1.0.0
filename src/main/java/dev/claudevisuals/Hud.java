@@ -141,6 +141,18 @@ public final class Hud {
             Draw.left(c, lines[i], at[0] + icon + (int) (14 * u), at[1] + h / 2, 18, u, 0xFFFFFFFF);
             y += h + (int) (8 * u);
         }
+        if (Config.ON[19]) {
+            var names = new java.util.ArrayList<String>();
+            for (int i = 0; i < Config.FEATURES.length; i++)
+                if (i != 19 && Config.toggleable(i) && Config.ON[i]) names.add(Config.FEATURES[i][1]);
+            int width = (int) (250 * u), line = (int) (26 * u), high = line * Math.max(1, names.size()) + (int) (12 * u);
+            int[] at = place(c, mc, 19, (int) (12 * u), (int) (320 * u), width, high, edit);
+            Draw.rect(c, at[0], at[1], width, high, (int) (8 * u), 0xE61A1A1A);
+            for (int i = 0; i < names.size(); i++) {
+                Draw.rect(c, at[0], at[1] + (int) (6 * u) + i * line, (int) (4 * u), line, 0, Config.THEMES[Config.theme]);
+                Draw.left(c, names.get(i), at[0] + (int) (14 * u), at[1] + (int) (6 * u) + i * line + line / 2, 18, u, 0xFFFFFFFF);
+            }
+        }
         if (Config.ON[4]) {
             int half = (int) (200 * u), high = (int) (44 * u);
             int[] at = place(c, mc, 4, mc.getWindow().getFramebufferWidth() / 2 - half, (int) (12 * u), half * 2, high, edit);
@@ -152,6 +164,14 @@ public final class Hud {
                 float diff = ((i * 45 - heading) % 360 + 540) % 360 - 180;
                 if (Math.abs(diff) < 80) Draw.text(c, sides[i], cx + (int) (diff * 2.2f * u), top + (int) (18 * u),
                         18, u, i == 0 ? 0xFFFF0000 : 0xFFFFFFFF);
+            }
+            String[] dead = Config.death.split(",");
+            if (dead.length == 3 && dead[2].equals(mc.world.getRegistryKey().getValue().toString())) {
+                double dx = Double.parseDouble(dead[0]) - mc.player.getX(), dz = Double.parseDouble(dead[1]) - mc.player.getZ();
+                float bearing = (float) Math.toDegrees(Math.atan2(dx, -dz));
+                float diff = ((bearing - heading) % 360 + 540) % 360 - 180;
+                int mx = cx + (int) (Math.max(-80, Math.min(80, diff)) * 2.2f * u);
+                Draw.text(c, "X " + (int) Math.hypot(dx, dz) + "м", mx, top + (int) (54 * u), 18, u, 0xFFFF5555);
             }
             Draw.rect(c, cx - 1, top + (int) (36 * u), 3, (int) (8 * u), 1, 0xFFFF0000);
         }

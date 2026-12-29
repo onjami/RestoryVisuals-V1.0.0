@@ -28,6 +28,7 @@ public class MenuScreen extends BaseScreen {
     }
 
     private boolean opened;
+    private int waiting = -1;
 
     @Override
     protected void init() {
@@ -41,125 +42,210 @@ public class MenuScreen extends BaseScreen {
         c.fill(0, 0, w, h, parent != null ? 0xFF1A1A1A : 0x88000000);
         open = ease(open, 1, 14);
         Draw.alpha = open;
-        int x = w / 2 - px(400), y = h / 2 - px(330) + (int) ((1 - open) * px(30));
+        int lift = (int) ((1 - open) * px(30));
+        if (Config.style == 2) columns(c, lift);
+        else if (Config.style == 1) top(c, lift);
+        else side(c, lift);
+        pop = ease(pop, popup == 0 ? 0 : 1, 16);
+        if (popup != 0) popup(c);
+    }
+
+    private String role() { return client.getSession().getUsername().equalsIgnoreCase("pwsdq") ? "owner" : "guest"; }
+
+    private void tabButton(DrawContext c, int i, int x, int y, int bw) {
+        sel[i] = ease(sel[i], i == tab ? 1 : 0, 14);
+        Draw.rect(c, x, y, bw, px(38), px(10), ((int) (255 * sel[i]) << 24) | 0xFF0000);
+        hits.add(new Hit(x, y, bw, px(38), () -> tab = i));
+    }
+
+    private void side(DrawContext c, int lift) {
+        int x = w / 2 - px(400), y = h / 2 - px(330) + lift;
         Draw.rect(c, x, y, px(800), px(660), px(24), 0xFF1A1A1A);
         Draw.rect(c, x + px(12), y + px(12), px(220), px(636), px(16), 0xFF222222);
         Draw.logo(c, x + px(92), y + px(14), px(60));
         Draw.text(c, "Restore Visuals", x + px(122), y + px(80), 18, u, 0xFFFFFFFF);
         for (int i = 0; i < TABS.length; i++) {
-            int t = i, ty = y + px(100 + i * 46);
-            sel[i] = ease(sel[i], i == tab ? 1 : 0, 14);
-            Draw.rect(c, x + px(24), ty, px(196), px(38), px(10), ((int) (255 * sel[i]) << 24) | 0xFF0000);
+            int ty = y + px(100 + i * 46);
+            tabButton(c, i, x + px(24), ty, px(196));
             int color = i == tab ? 0xFFFFFFFF : 0xFF999999;
             tabIcon(c, i, x + px(46), ty + px(19), color);
             Draw.left(c, TABS[i], x + px(66), ty + px(19), 18, u, color);
-            hits.add(new Hit(x + px(24), ty, px(196), px(38), () -> tab = t));
         }
-
         String name = client.getSession().getUsername();
-        boolean owner = name.equalsIgnoreCase("pwsdq");
-        String role = owner ? "owner" : "guest";
-        Draw.left(c, name, x + px(28), y + px(516), 18, u, 0xFFFFFFFF);
-        int bw = Draw.width(role, 18, u) + px(20);
-        Draw.rect(c, x + px(28), y + px(546), bw, px(26), px(13), owner ? 0xFFE0A020 : 0x55FFFFFF);
-        Draw.text(c, role, x + px(28) + bw / 2, y + px(559), 18, u, 0xFFFFFFFF);
+        Draw.left(c, name, x + px(28), y + px(560), 18, u, 0xFFFFFFFF);
+        Draw.left(c, role(), x + px(28), y + px(595), 18, u, 0xFFFF0000);
+        Draw.left(c, TABS[tab], x + px(256), y + px(52), 40, u, 0xFFFFFFFF);
+        content(c, x + px(256), y + px(96), px(520), y + px(600));
+    }
 
-        int cx = x + px(256), cw = px(520);
-        Draw.left(c, TABS[tab], cx, y + px(52), 40, u, 0xFFFFFFFF);
-        int row = y + px(96);
-        switch (tab) {
-            case 0 -> {
-                Draw.rect(c, cx, row, cw, px(46), px(16), 0x26FFFFFF);
-                Draw.left(c, query.isEmpty() ? "Начните печатать..." : query, cx + px(18), row + px(23), 18, u,
-                        query.isEmpty() ? 0x80FFFFFF : 0xFFFFFFFF);
-                row += px(58);
-                for (int i = 0; i < Config.FEATURES.length; i++)
-                    if (row < y + px(520) && Config.FEATURES[i][1].toLowerCase().contains(query.toLowerCase())) row = feature(c, i, cx, row, cw);
-            }
-            case 1 -> {
-                for (int i : new int[]{2, 7, 3, 6}) {
-                    int t = i;
-                    card(c, cx, row, cw, TABS[i], i == 2 ? "Внешний вид" : i == 3 ? "Информация" : i == 7 ? "Панели на экране" : "Производительность");
-                    hits.add(new Hit(cx, row, cw, px(60), () -> tab = t));
-                    row += px(70);
-                }
-            }
-            case 2, 3, 6, 7 -> {
-                for (int i = 0; i < Config.FEATURES.length; i++)
-                    if (Config.FEATURES[i][0].equals(TABS[tab])) row = feature(c, i, cx, row, cw);
-                if (tab == 3) {
-                    var now = Config.now();
-                    card(c, cx, row, cw, "Часовой пояс", Config.ZONES[Config.zone][1] + ", UTC"
-                            + now.format(DateTimeFormatter.ofPattern("xxx")) + ", " + now.format(DateTimeFormatter.ofPattern("HH:mm")));
-                    for (int d : new int[]{-1, 1}) {
-                        int bx = cx + cw - px(d < 0 ? 108 : 56), by = row + px(12), sz = px(44);
-                        Draw.rect(c, bx, by, sz, sz, sz / 2, over(bx, by, sz, sz) ? 0x55FFFFFF : 0x2AFFFFFF);
-                        Draw.text(c, d < 0 ? "‹" : "›", bx + sz / 2, by + sz / 2 - px(2), 40, u, 0xFFFFFFFF);
-                        hits.add(new Hit(bx, by, sz, sz, () -> { Config.zone = Math.floorMod(Config.zone + d, Config.ZONES.length); Config.save(); }));
-                    }
-                }
-            }
-            case 4 -> {
-                card(c, cx, row, cw, "Сбросить настройки", "Нажмите: всё вернётся по умолчанию");
-                hits.add(new Hit(cx, row, cw, px(60), () -> {
-                    for (int i = 7; i <= 10; i++) Optimizer.apply(i, false);
-                    java.util.Arrays.fill(Config.ON, false);
-                    Config.ratio = 0;
-                    Config.sky = 0;
-                    Config.hit = 0;
-                    Config.swing = 0;
-                    Config.pos.clear();
-                    java.util.Arrays.fill(Config.HAND, 0);
-                    Config.zone = 1;
-                    Config.theme = 0;
-                    Config.save();
-                }));
-            }
-            case 5 -> {
-                card(c, cx, row, cw, "Цвет переключателей", "");
-                for (int i = 0; i < Config.THEMES.length; i++) {
-                    int t = i, ox = cx + px(34 + i * 58), oy = row + px(112);
-                    if (i == Config.theme) Draw.circle(c, ox, oy, px(27), 0xFFFFFFFF);
-                    Draw.circle(c, ox, oy, px(22), Config.THEMES[i]);
-                    hits.add(new Hit(ox - px(27), oy - px(27), px(54), px(54), () -> { Config.theme = t; Config.save(); }));
-                }
-                feature(c, 11, cx, row + px(160), cw);
-            }
-            default -> { }
+    private void top(DrawContext c, int lift) {
+        int x = w / 2 - px(560), y = h / 2 - px(345) + lift;
+        Draw.rect(c, x, y, px(1120), px(690), px(24), 0xFF1A1A1A);
+        Draw.logo(c, x + px(430), y + px(8), px(60));
+        Draw.left(c, "Restore Visuals", x + px(500), y + px(38), 26, u, 0xFFFFFFFF);
+        Draw.left(c, client.getSession().getUsername() + " · " + role(), x + px(24), y + px(38), 18, u, 0xFF999999);
+        for (int i = 0; i < TABS.length; i++) {
+            int tx = x + px(20 + i * 135);
+            tabButton(c, i, tx, y + px(80), px(132));
+            Draw.text(c, TABS[i], tx + px(66), y + px(99), 18, u, 0xFFFFFFFF);
         }
-        pop = ease(pop, popup == 0 ? 0 : 1, 16);
-        if (popup != 0) popup(c);
+        content(c, x + px(24), y + px(138), px(1072), y + px(640));
+    }
+
+    private void columns(DrawContext c, int lift) {
+        String[] heads = {"Categories", "Visuals", "Utility", "Configs", "Themes", "Optimization", "HUD"};
+        int x = w / 2 - px(626), y = h / 2 - px(330) + lift;
+        for (int k = 0; k < heads.length; k++) {
+            int cx = x + px(k * 180), row = y + px(52);
+            Draw.rect(c, cx, y, px(172), px(660), px(14), 0xFF1A1A1A);
+            Draw.rect(c, cx + px(6), y + px(6), px(160), px(36), px(10), 0xFFFF0000);
+            Draw.text(c, heads[k], cx + px(86), y + px(24), 18, u, 0xFFFFFFFF);
+            if (k == 0) {
+                Draw.logo(c, cx + px(56), row, px(60));
+                Draw.text(c, client.getSession().getUsername(), cx + px(86), row + px(84), 18, u, 0xFFFFFFFF);
+                Draw.text(c, role(), cx + px(86), row + px(112), 18, u, 0xFFFF0000);
+                Draw.rect(c, cx + px(8), row + px(134), px(156), px(40), px(10), 0xFF333333);
+                Draw.text(c, query.isEmpty() ? "Поиск..." : query, cx + px(86), row + px(154), 18, u, 0xFFCCCCCC);
+            } else if (k == 3) {
+                button(c, "Сброс", cx + px(8), row, px(156), false, this::reset);
+            } else if (k == 4) {
+                button(c, Config.STYLE_NAMES[Config.style], cx + px(8), row, px(156), true, this::nextStyle);
+                for (int i = 0; i < Config.THEMES.length; i++) {
+                    int t = i, ox = cx + px(22 + i * 32);
+                    Draw.circle(c, ox, row + px(72), px(i == Config.theme ? 15 : 11), Config.THEMES[i]);
+                    hits.add(new Hit(ox - px(15), row + px(57), px(30), px(30), () -> { Config.theme = t; Config.save(); }));
+                }
+                cell(c, 11, cx + px(6), row + px(100), px(160));
+            } else {
+                for (int i = 0; i < Config.FEATURES.length; i++)
+                    if (Config.FEATURES[i][0].equals(heads[k]) && Config.FEATURES[i][1].toLowerCase().contains(query.toLowerCase()))
+                        row = cell(c, i, cx + px(6), row, px(160));
+                if (k == 2) button(c, Config.ZONES[Config.zone][1], cx + px(8), row, px(156), false, () -> zoneStep(1));
+            }
+        }
+    }
+
+    private void content(DrawContext c, int cx, int row, int cw, int bottom) {
+        if (tab == 0) {
+            Draw.rect(c, cx, row, cw, px(44), px(12), 0xFF333333);
+            Draw.left(c, query.isEmpty() ? "Начните печатать..." : query, cx + px(18), row + px(22), 18, u, 0xFFCCCCCC);
+            row += px(54);
+            for (int i = 0; i < Config.FEATURES.length; i++)
+                if (row < bottom - px(50) && Config.FEATURES[i][1].toLowerCase().contains(query.toLowerCase()))
+                    row = feature(c, i, cx, row, cw);
+        } else if (tab == 1) {
+            for (int i : new int[]{2, 7, 3, 6}) {
+                card(c, cx, row, cw, TABS[i], "Открыть");
+                hits.add(new Hit(cx, row, cw, px(52), () -> tab = i));
+                row += px(58);
+            }
+        } else if (tab == 4) {
+            button(c, "Сбросить настройки", cx, row, cw, false, this::reset);
+        } else if (tab == 5) {
+            card(c, cx, row, cw, "Стиль меню", "Сейчас: " + Config.STYLE_NAMES[Config.style]);
+            hits.add(new Hit(cx, row, cw, px(52), this::nextStyle));
+            row += px(66);
+            Draw.left(c, "Цвет переключателей", cx + px(4), row + px(10), 18, u, 0xFF999999);
+            for (int i = 0; i < Config.THEMES.length; i++) {
+                int t = i, ox = cx + px(30 + i * 58), oy = row + px(52);
+                if (i == Config.theme) Draw.circle(c, ox, oy, px(27), 0xFFFFFFFF);
+                Draw.circle(c, ox, oy, px(22), Config.THEMES[i]);
+                hits.add(new Hit(ox - px(27), oy - px(27), px(54), px(54), () -> { Config.theme = t; Config.save(); }));
+            }
+            feature(c, 11, cx, row + px(92), cw);
+        } else {
+            for (int i = 0; i < Config.FEATURES.length; i++)
+                if (Config.FEATURES[i][0].equals(TABS[tab])) row = feature(c, i, cx, row, cw);
+            if (tab == 3) {
+                card(c, cx, row, cw, "Часовой пояс", Config.ZONES[Config.zone][1] + " "
+                        + Config.now().format(DateTimeFormatter.ofPattern("HH:mm")));
+                button(c, "<", cx + cw - px(120), row + px(4), px(52), false, () -> zoneStep(-1));
+                button(c, ">", cx + cw - px(60), row + px(4), px(52), false, () -> zoneStep(1));
+            }
+        }
+    }
+
+    private void nextStyle() { Config.style = (Config.style + 1) % 3; Config.save(); }
+
+    private void zoneStep(int d) {
+        Config.zone = Math.floorMod(Config.zone + d, Config.ZONES.length);
+        Config.save();
+    }
+
+    private void reset() {
+        for (int i = 7; i <= 10; i++) Optimizer.apply(i, false);
+        java.util.Arrays.fill(Config.ON, false);
+        java.util.Arrays.fill(Config.HAND, 0);
+        java.util.Arrays.fill(Config.binds, 0);
+        Config.ratio = Config.sky = Config.hit = Config.swing = Config.style = Config.theme = 0;
+        Config.zone = 1;
+        Config.pos.clear();
+        Config.save();
     }
 
     private void card(DrawContext c, int x, int y, int cw, String title, String sub) {
-        Draw.rect(c, x, y, cw, px(60), px(20), over(x, y, cw, px(60)) ? 0x2EFFFFFF : 0x1CFFFFFF);
-        Draw.left(c, title, x + px(18), y + px(19), 18, u * 1.1f, 0xFFFFFFFF);
-        Draw.left(c, sub, x + px(18), y + px(42), 18, u * 0.9f, 0x99FFFFFF);
+        Draw.rect(c, x, y, cw, px(52), px(14), over(x, y, cw, px(52)) ? 0xFF3A3A3A : 0xFF2A2A2A);
+        Draw.left(c, title, x + px(16), y + px(16), 18, u, 0xFFFFFFFF);
+        Draw.left(c, sub, x + px(16), y + px(38), 18, u * 0.9f, 0xFF999999);
+    }
+
+    private String value(int i) {
+        return i == 2 ? Config.RATIO_NAMES[Config.ratio] : i == 11 ? Config.SKY_NAMES[Config.sky]
+                : i == 12 ? Config.HIT_NAMES[Config.hit] : Config.SWING_NAMES[Config.swing];
+    }
+
+    private void bindBox(DrawContext c, int i, int x, int y, int bw) {
+        int key = Config.binds[i];
+        String label = waiting == i ? "..." : key == 0 ? "bind" : keyName(key);
+        Draw.rect(c, x, y, bw, px(28), px(6), waiting == i ? 0xFFFF0000 : 0xFF444444);
+        Draw.text(c, label, x + bw / 2, y + px(14), 18, u * 0.8f, 0xFFFFFFFF);
+        hits.add(new Hit(x, y, bw, px(28), () -> waiting = i));
+    }
+
+    private static String keyName(int key) {
+        String n = GLFW.glfwGetKeyName(key, 0);
+        return n != null ? n.toUpperCase() : "K" + key;
+    }
+
+    private Runnable action(int i) {
+        if (i == 2) return () -> popup = 1;
+        if (!Config.toggleable(i)) return () -> popup = i - 8;
+        return () -> { Config.flip(i); Sfx.ui(Config.ON[i] ? "on" : "off"); };
     }
 
     private int feature(DrawContext c, int i, int x, int y, int cw) {
-        card(c, x, y, cw, Config.FEATURES[i][1], i == 2 ? "Сейчас: " + Config.RATIO_NAMES[Config.ratio]
-                : i == 11 ? "Сейчас: " + Config.SKY_NAMES[Config.sky]
-                : i == 12 ? "Сейчас: " + Config.HIT_NAMES[Config.hit]
-                : i == 13 ? "Сейчас: " + Config.SWING_NAMES[Config.swing] : Config.FEATURES[i][2]);
-        if (i == 2 || (i >= 11 && i <= 13)) {
-            Draw.left(c, "›", x + cw - px(40), y + px(30), 36, u, 0xFFFFFFFF);
-            hits.add(new Hit(x, y, cw, px(60), () -> popup = i == 2 ? 1 : i - 8));
-            return y + px(66);
+        card(c, x, y, cw, Config.FEATURES[i][1], Config.toggleable(i) ? Config.FEATURES[i][2] : "Сейчас: " + value(i));
+        if (!Config.toggleable(i)) {
+            Draw.left(c, ">", x + cw - px(36), y + px(26), 26, u, 0xFFFFFFFF);
+            hits.add(new Hit(x, y, cw, px(52), action(i)));
+            return y + px(56);
         }
         knob[i] = ease(knob[i], Config.ON[i] ? 1 : 0, 16);
-        Draw.toggle(c, x + cw - px(82), y + px(13), px(62), px(34), knob[i], Config.THEMES[Config.theme]);
-        Runnable flip = () -> {
-            Config.ON[i] = !Config.ON[i];
-            Sfx.ui(Config.ON[i] ? "on" : "off");
-            if (i >= 7) Optimizer.apply(i, Config.ON[i]);
-            Config.save();
-        };
-        if (i == 3) { // переключатель отдельно, остальная карточка открывает настройки
-            hits.add(new Hit(x + cw - px(90), y, px(90), px(60), flip));
-            hits.add(new Hit(x, y, cw - px(90), px(60), () -> popup = 2));
-        } else hits.add(new Hit(x, y, cw, px(60), flip));
-        return y + px(66);
+        Draw.toggle(c, x + cw - px(70), y + px(11), px(56), px(30), knob[i], Config.THEMES[Config.theme]);
+        bindBox(c, i, x + cw - px(150), y + px(12), px(70)); // раньше в списке — важнее при клике
+        if (i == 3) {
+            hits.add(new Hit(x + cw - px(74), y, px(74), px(52), action(i)));
+            hits.add(new Hit(x, y, cw - px(74), px(52), () -> popup = 2));
+        } else hits.add(new Hit(x, y, cw, px(52), action(i)));
+        return y + px(56);
+    }
+
+    /** Ячейка для стиля «Столбцы». */
+    private int cell(DrawContext c, int i, int x, int y, int cw) {
+        String name = Config.FEATURES[i][1];
+        Draw.rect(c, x, y, cw, px(62), px(10), 0xFF2A2A2A);
+        Draw.text(c, name, x + cw / 2, y + px(16), Draw.width(name, 18, u) > cw - px(6) ? 9 : 18, u, 0xFFFFFFFF);
+        if (!Config.toggleable(i)) {
+            Draw.text(c, value(i), x + cw / 2, y + px(45), 9, u, 0xFFFF5555);
+            hits.add(new Hit(x, y, cw, px(62), action(i)));
+        } else {
+            knob[i] = ease(knob[i], Config.ON[i] ? 1 : 0, 16);
+            Draw.toggle(c, x + px(8), y + px(31), px(50), px(26), knob[i], Config.THEMES[Config.theme]);
+            bindBox(c, i, x + cw - px(78), y + px(30), px(70));
+            if (i == 3) hits.add(new Hit(x, y, cw, px(28), () -> popup = 2));
+            hits.add(new Hit(x, y, cw, px(62), action(i)));
+        }
+        return y + px(68);
     }
 
     private void button(DrawContext c, String label, int x, int y, int bw, boolean active, Runnable run) {
@@ -294,12 +380,19 @@ public class MenuScreen extends BaseScreen {
 
     @Override
     public boolean charTyped(CharInput input) {
-        if (tab == 0 && query.length() < 30) query += new String(Character.toChars(input.codepoint()));
+        if ((tab == 0 || Config.style == 2) && query.length() < 30) query += new String(Character.toChars(input.codepoint()));
         return true;
     }
 
     @Override
     public boolean keyPressed(KeyInput input) {
+        if (waiting >= 0) { // Esc или Delete убирает бинд
+            boolean clear = input.key() == GLFW.GLFW_KEY_ESCAPE || input.key() == GLFW.GLFW_KEY_DELETE;
+            Config.binds[waiting] = clear ? 0 : input.key();
+            waiting = -1;
+            Config.save();
+            return true;
+        }
         if (input.key() == GLFW.GLFW_KEY_ESCAPE && popup != 0) { popup = 0; return true; }
         if (input.key() == GLFW.GLFW_KEY_RIGHT_SHIFT) { close(); return true; }
         if (input.key() == GLFW.GLFW_KEY_BACKSPACE && !query.isEmpty()) {
