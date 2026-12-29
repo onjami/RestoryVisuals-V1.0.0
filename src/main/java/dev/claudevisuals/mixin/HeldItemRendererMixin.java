@@ -32,12 +32,14 @@ public class HeldItemRendererMixin {
         boolean right = player.getMainArm() == Arm.RIGHT;
         float side = right ? 1 : -1;
         float wave = MathHelper.sin(swingProgress * (float) Math.PI);
-        if (Config.swing == 1) { // меч поднят, короткий рубящий удар
-            matrices.translate(side * 0.56f, -0.42f - 0.6f * equipProgress, -0.72f);
-            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * (18 - 38 * wave)));
-            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-22 * wave));
+        float drop = 0.08f * equipProgress; // не даём перезарядке атаки прятать меч
+        if (Config.swing == 1) { // меч поднят, плоскостью к камере, рубящий удар
+            matrices.translate(side * 0.56f, -0.38f - drop, -0.8f);
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * (45 - 50 * wave)));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-30 * wave));
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * 65));
         } else { // меч горизонтально, кончик ныряет вниз
-            matrices.translate(side * 0.6f, -0.36f - 0.6f * equipProgress - 0.05f * wave, -0.85f);
+            matrices.translate(side * 0.6f, -0.36f - drop - 0.05f * wave, -0.85f);
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-15));
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * (105 + 30 * wave)));
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * 90));

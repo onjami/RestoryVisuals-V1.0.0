@@ -41,9 +41,9 @@ public class MenuScreen extends BaseScreen {
         c.fill(0, 0, w, h, parent != null ? 0xFF1A1A1A : 0x88000000);
         open = ease(open, 1, 14);
         Draw.alpha = open;
-        int x = w / 2 - px(400), y = h / 2 - px(300) + (int) ((1 - open) * px(30));
-        Draw.rect(c, x, y, px(800), px(600), px(24), 0xFF1A1A1A);
-        Draw.rect(c, x + px(12), y + px(12), px(220), px(576), px(16), 0xFF222222);
+        int x = w / 2 - px(400), y = h / 2 - px(330) + (int) ((1 - open) * px(30));
+        Draw.rect(c, x, y, px(800), px(660), px(24), 0xFF1A1A1A);
+        Draw.rect(c, x + px(12), y + px(12), px(220), px(636), px(16), 0xFF222222);
         Draw.logo(c, x + px(92), y + px(14), px(60));
         Draw.text(c, "Restore Visuals", x + px(122), y + px(80), 18, u, 0xFFFFFFFF);
         for (int i = 0; i < TABS.length; i++) {
@@ -108,6 +108,7 @@ public class MenuScreen extends BaseScreen {
                     Config.sky = 0;
                     Config.hit = 0;
                     Config.swing = 0;
+                    Config.pos.clear();
                     java.util.Arrays.fill(Config.HAND, 0);
                     Config.zone = 1;
                     Config.theme = 0;

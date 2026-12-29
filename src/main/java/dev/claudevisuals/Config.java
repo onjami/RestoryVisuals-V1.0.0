@@ -23,7 +23,9 @@ public final class Config {
         {"Themes", "SkyBox", ""}, {"Visuals", "Звуки удара", ""},
         {"Visuals", "Swing Animation", ""},
         {"HUD", "Inventory", "Ваш инвентарь"}, {"HUD", "Effects", "Действующие эффекты"},
-        {"HUD", "Target Info", "Цель под прицелом"}};
+        {"HUD", "Target Info", "Цель под прицелом"},
+        {"Visuals", "Hit Circle", "Круг под целью"}};
+    public static final Properties pos = new Properties(); // места панелей HUD
     public static final String[] SWING_NAMES = {"Default", "Mode 1", "Mode 2"};
     public static int swing = 0;
     public static final String[] SKY_NAMES = {"Выкл", "Черный", "Красный", "Зеленый", "Кастом"};
@@ -62,6 +64,7 @@ public final class Config {
         try { swing = Math.floorMod(Integer.parseInt(p.getProperty("swing", "0")), SWING_NAMES.length); }
         catch (NumberFormatException ignored) { }
         for (String k : p.stringPropertyNames()) if (k.startsWith("orig.")) orig.setProperty(k.substring(5), p.getProperty(k));
+        for (String k : p.stringPropertyNames()) if (k.startsWith("pos.")) pos.setProperty(k.substring(4), p.getProperty(k));
         for (int i = 0; i < ON.length; i++) ON[i] = Boolean.parseBoolean(p.getProperty(FEATURES[i][1], "false"));
     }
 
@@ -75,6 +78,7 @@ public final class Config {
         p.setProperty("hitFile", hitFile);
         p.setProperty("swing", "" + swing);
         for (int i = 0; i < 3; i++) p.setProperty("hand" + i, "" + HAND[i]);
+        for (String k : pos.stringPropertyNames()) p.setProperty("pos." + k, pos.getProperty(k));
         for (String k : orig.stringPropertyNames()) p.setProperty("orig." + k, orig.getProperty(k));
         p.setProperty("theme", "" + theme);
         for (int i = 0; i < ON.length; i++) p.setProperty(FEATURES[i][1], "" + ON[i]);

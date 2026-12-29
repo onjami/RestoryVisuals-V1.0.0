@@ -1,9 +1,6 @@
 package dev.claudevisuals;
 
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
-import net.minecraft.client.gui.screen.option.OptionsScreen;
-import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.input.KeyInput;
 import org.lwjgl.glfw.GLFW;
 import java.time.format.DateTimeFormatter;
@@ -124,10 +121,10 @@ public class HomeScreen extends BaseScreen {
             if (Math.hypot(mx - buttonX(i), my - h / 2) > px(46)) continue;
             Sfx.ui("click");
             switch (i) {
-                case 0 -> client.setScreen(new SelectWorldScreen(this));
-                case 1 -> client.setScreen(new MultiplayerScreen(this));
+                case 0 -> client.setScreen(new SubScreen(this, 0));
+                case 1 -> client.setScreen(new SubScreen(this, 1));
                 case 2 -> client.setScreen(new MenuScreen(this));
-                case 3 -> client.setScreen(new OptionsScreen(this, client.options));
+                case 3 -> client.setScreen(new SubScreen(this, 2));
                 default -> client.scheduleStop();
             }
             return;
