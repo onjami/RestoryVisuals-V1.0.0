@@ -25,7 +25,8 @@ public final class Config {
         {"HUD", "Inventory", "Ваш инвентарь"}, {"HUD", "Effects", "Действующие эффекты"},
         {"HUD", "Target Info", "Цель под прицелом"},
         {"Visuals", "Hit Circle", "Круг под целью"},
-        {"Visuals", "China Hat", "Видно от 3-го лица (F5)"}, {"HUD", "Modules", "Список включённого"}};
+        {"Visuals", "China Hat", "Видно от 3-го лица (F5)"}, {"HUD", "Modules", "Список включённого"},
+        {"Utility", "ESP (тест)", "Только одиночный мир"}};
     public static final String[] STYLE_NAMES = {"Default", "Сверху", "Столбцы"};
     public static final int[] binds = new int[FEATURES.length];
     public static int style = 0;
@@ -97,6 +98,11 @@ public final class Config {
         for (int i = 0; i < ON.length; i++) p.setProperty(FEATURES[i][1], "" + ON[i]);
         try (var out = Files.newBufferedWriter(file())) { p.store(out, null); }
         catch (Exception e) { System.err.println("ClaudeVisuals: не сохранено: " + e); }
+    }
+
+    /** ESP видит в меню только владелец. */
+    public static boolean visible(int i) {
+        return i != 20 || net.minecraft.client.MinecraftClient.getInstance().getSession().getUsername().equalsIgnoreCase("pwsdq");
     }
 
     public static boolean toggleable(int i) { return i != 2 && (i < 11 || i > 13); }

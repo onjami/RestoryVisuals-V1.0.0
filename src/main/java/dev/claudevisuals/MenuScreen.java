@@ -118,7 +118,7 @@ public class MenuScreen extends BaseScreen {
                 cell(c, 11, cx + px(6), row + px(100), px(160));
             } else {
                 for (int i = 0; i < Config.FEATURES.length; i++)
-                    if (Config.FEATURES[i][0].equals(heads[k]) && Config.FEATURES[i][1].toLowerCase().contains(query.toLowerCase()))
+                    if (Config.visible(i) && Config.FEATURES[i][0].equals(heads[k]) && Config.FEATURES[i][1].toLowerCase().contains(query.toLowerCase()))
                         row = cell(c, i, cx + px(6), row, px(160));
                 if (k == 2) button(c, Config.ZONES[Config.zone][1], cx + px(8), row, px(156), false, () -> zoneStep(1));
             }
@@ -131,7 +131,7 @@ public class MenuScreen extends BaseScreen {
             Draw.left(c, query.isEmpty() ? "Начните печатать..." : query, cx + px(18), row + px(22), 18, u, 0xFFCCCCCC);
             row += px(54);
             for (int i = 0; i < Config.FEATURES.length; i++)
-                if (row < bottom - px(50) && Config.FEATURES[i][1].toLowerCase().contains(query.toLowerCase()))
+                if (Config.visible(i) && row < bottom - px(50) && Config.FEATURES[i][1].toLowerCase().contains(query.toLowerCase()))
                     row = feature(c, i, cx, row, cw);
         } else if (tab == 1) {
             for (int i : new int[]{2, 7, 3, 6}) {
@@ -155,7 +155,7 @@ public class MenuScreen extends BaseScreen {
             feature(c, 11, cx, row + px(92), cw);
         } else {
             for (int i = 0; i < Config.FEATURES.length; i++)
-                if (Config.FEATURES[i][0].equals(TABS[tab])) row = feature(c, i, cx, row, cw);
+                if (Config.visible(i) && Config.FEATURES[i][0].equals(TABS[tab])) row = feature(c, i, cx, row, cw);
             if (tab == 3) {
                 card(c, cx, row, cw, "Часовой пояс", Config.ZONES[Config.zone][1] + " "
                         + Config.now().format(DateTimeFormatter.ofPattern("HH:mm")));
