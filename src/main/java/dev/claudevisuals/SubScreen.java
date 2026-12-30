@@ -75,7 +75,7 @@ public class SubScreen extends BaseScreen {
         Runnable vanilla = () -> client.setScreen(kind == 0 ? new SelectWorldScreen(this)
                 : kind == 1 ? new MultiplayerScreen(this) : new OptionsScreen(this, client.options));
         button(c, kind == 0 ? "Создать мир" : kind == 1 ? "Управление" : "Все настройки",
-                x + px(500), h - px(90), px(220), px(56), 0xFFFF0000, vanilla);
+                x + px(500), h - px(90), px(220), px(56), Config.accent(), vanilla);
     }
 
     private void list(DrawContext c, int x, int y) {
@@ -83,7 +83,7 @@ public class SubScreen extends BaseScreen {
             Draw.rect(c, x, y, px(500), px(56), px(12), 0xFF2A2A2A);
             Draw.left(c, address.isEmpty() ? "Введите IP сервера" : address, x + px(18), y + px(28), 18, u,
                     address.isEmpty() ? 0xFF777777 : 0xFFFFFFFF);
-            button(c, "Войти", x + px(520), y, px(95), px(56), 0xFFFF0000, () -> connect(address, address));
+            button(c, "Войти", x + px(520), y, px(95), px(56), Config.accent(), () -> connect(address, address));
             button(c, "+", x + px(630), y, px(90), px(56), 0xFF333333, () -> {
                 if (address.isBlank()) return;
                 servers.add(new ServerInfo(address, address, ServerInfo.ServerType.OTHER), false);
@@ -121,6 +121,17 @@ public class SubScreen extends BaseScreen {
         percent(c, x, y + px(312), "Чувствительность", o.getMouseSensitivity());
         flag(c, x, y + px(390), "Полный экран", o.getFullscreen());
         flag(c, x, y + px(468), "Вертикальная синхронизация", o.getEnableVsync());
+        row(c, x, y + px(546), "Музыка в главном меню");
+        Draw.toggle(c, x + px(640), y + px(562), px(62), px(34), Config.menuMusic ? 1 : 0, Config.accent());
+        hits.add(new Hit(x, y + px(546), px(720), px(66), () -> { Config.menuMusic = !Config.menuMusic; Config.save(); }));
+        row(c, x, y + px(624), "Громкость музыки меню: " + Config.musicVolume + "%");
+        button(c, "-", x + px(580), y + px(635), px(56), px(44), 0xFF444444, () -> volume(-10));
+        button(c, "+", x + px(650), y + px(635), px(56), px(44), Config.accent(), () -> volume(10));
+    }
+
+    private void volume(int step) {
+        Config.musicVolume = Math.max(0, Math.min(100, Config.musicVolume + step));
+        Config.save();
     }
 
     private void row(DrawContext c, int x, int y, String text) {
@@ -136,18 +147,18 @@ public class SubScreen extends BaseScreen {
     private void number(DrawContext c, int x, int y, String name, SimpleOption<Integer> o, int step, int min, int max) {
         row(c, x, y, name + ": " + o.getValue());
         button(c, "-", x + px(580), y + px(11), px(56), px(44), 0xFF444444, () -> apply(o, Math.max(min, o.getValue() - step)));
-        button(c, "+", x + px(650), y + px(11), px(56), px(44), 0xFFFF0000, () -> apply(o, Math.min(max, o.getValue() + step)));
+        button(c, "+", x + px(650), y + px(11), px(56), px(44), Config.accent(), () -> apply(o, Math.min(max, o.getValue() + step)));
     }
 
     private void percent(DrawContext c, int x, int y, String name, SimpleOption<Double> o) {
         row(c, x, y, name + ": " + Math.round(o.getValue() * 100) + "%");
         button(c, "-", x + px(580), y + px(11), px(56), px(44), 0xFF444444, () -> apply(o, Math.max(0.0, o.getValue() - 0.05)));
-        button(c, "+", x + px(650), y + px(11), px(56), px(44), 0xFFFF0000, () -> apply(o, Math.min(1.0, o.getValue() + 0.05)));
+        button(c, "+", x + px(650), y + px(11), px(56), px(44), Config.accent(), () -> apply(o, Math.min(1.0, o.getValue() + 0.05)));
     }
 
     private void flag(DrawContext c, int x, int y, String name, SimpleOption<Boolean> o) {
         row(c, x, y, name);
-        Draw.toggle(c, x + px(640), y + px(16), px(62), px(34), o.getValue() ? 1 : 0, 0xFFFF0000);
+        Draw.toggle(c, x + px(640), y + px(16), px(62), px(34), o.getValue() ? 1 : 0, Config.accent());
         hits.add(new Hit(x, y, px(720), px(66), () -> apply(o, !o.getValue())));
     }
 

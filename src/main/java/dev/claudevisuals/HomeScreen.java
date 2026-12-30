@@ -63,8 +63,8 @@ public class HomeScreen extends BaseScreen {
                 boolean hover = Math.hypot(mx - x, my - y) <= px(46);
                 hov[i] = ease(hov[i], hover ? 1 : 0, 14);
                 int r = px(46 + 8 * hov[i]);
-                int red = 0xFFFF0000;
-                if (hov[i] > 0.01f) Draw.circle(c, x, y, r + px(5 * hov[i]), 0x55FF0000);
+                int red = Config.accent();
+                if (hov[i] > 0.01f) Draw.circle(c, x, y, r + px(5 * hov[i]), 0x55000000 | Config.accentRgb());
                 Draw.circle(c, x, y, r, red);
                 icon(c, i, x, y, red);
             }

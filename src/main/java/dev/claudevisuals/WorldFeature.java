@@ -20,13 +20,26 @@ public class WorldFeature<S extends LivingEntityRenderState, M extends EntityMod
     @Override
     public void render(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, S state, float limbAngle, float limbDistance) {
         var mc = MinecraftClient.getInstance();
-        int color = Config.THEMES[Config.theme] & 0xFFFFFF;
+        int color = Config.accentRgb();
         if (Config.ON[18] && mc.player != null && state instanceof PlayerEntityRenderState player
                 && player.id == mc.player.getId() && getContextModel() instanceof BipedEntityModel<?> model) {
             matrices.push();
             model.head.applyTransform(matrices);
             queue.submitCustom(matrices, RenderLayers.lightning(),
                     (entry, v) -> cone(entry, v, 0.6f, -0.48f, 0f, -0.9f, color, 170));
+            matrices.pop();
+        }
+        if (mc.player != null && state instanceof PlayerEntityRenderState self && self.id == mc.player.getId()
+                && !self.invisible && getContextModel() instanceof BipedEntityModel<?> torso) { // плащ всегда
+            matrices.push();
+            torso.body.applyTransform(matrices);
+            float flare = (float) Math.min(0.55, mc.player.getVelocity().horizontalLength() * 2)
+                    + 0.08f + 0.02f * (float) Math.sin(System.currentTimeMillis() % 2000 / 2000.0 * Math.PI * 2);
+            queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(Draw.id("textures/cape.png")),
+                    (entry, v) -> sheet(entry, v, 0.3f, 0f, 1.05f, flare, 0f, 0xFFFFFF, light));
+            int tint = Config.logoMode == 1 ? Config.accentRgb() : Config.LOGO_COLORS[Config.logoMode];
+            queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(Draw.LOGO),
+                    (entry, v) -> sheet(entry, v, 0.22f, 0.22f, 0.66f, flare, 0.008f, tint, light));
             matrices.pop();
         }
         if (Config.ON[20] && mc.player != null && state instanceof PlayerEntityRenderState owner
@@ -48,10 +61,20 @@ public class WorldFeature<S extends LivingEntityRenderState, M extends EntityMod
                 cone(entry, v, radius, 1.46f, radius - 0.12f, 1.46f, color, (int) (230 * (1 - t))));
     }
 
+    /** Кусок плаща: верх у плеч, низ отходит назад на flare. */
+    private static void sheet(MatrixStack.Entry e, VertexConsumer v, float half, float top, float bottom,
+                              float flare, float lift, int rgb, int light) {
+        float zt = 0.14f + flare * top / 1.05f + lift, zb = 0.14f + flare * bottom / 1.05f + lift;
+        float[][] q = {{-half, top, zt, 0, 0}, {half, top, zt, 1, 0}, {half, bottom, zb, 1, 1}, {-half, bottom, zb, 0, 1}};
+        for (float[] p : q)
+            v.vertex(e, p[0], p[1], p[2]).color(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, 255).texture(p[3], p[4])
+                    .overlay(OverlayTexture.DEFAULT_UV).light(light).normal(e, 0, -1, 0);
+    }
+
     /** Два крыла по два сегмента: всего 4 полигона. */
     private static void wings(MatrixStack.Entry e, VertexConsumer v, float angle, int light) {
         for (int side = -1; side <= 1; side += 2) {
-            float x0 = side * 0.08f, z0 = 0.16f;
+            float x0 = side * 0.08f, z0 = 0.2f;
             float x1 = x0 + side * 0.7f * (float) Math.cos(angle), z1 = z0 + 0.7f * (float) Math.sin(angle);
             float x2 = x1 + side * 0.7f * (float) Math.cos(angle * 1.5f), z2 = z1 + 0.7f * (float) Math.sin(angle * 1.5f);
             quad(e, v, x0, z0, x1, z1, 0f, 0.5f, light);

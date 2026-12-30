@@ -63,7 +63,7 @@ public class MenuScreen extends BaseScreen {
 
     private void tabButton(DrawContext c, int i, int x, int y, int bw) {
         sel[i] = ease(sel[i], i == tab ? 1 : 0, 14);
-        Draw.rect(c, x, y, bw, px(38), px(10), ((int) (255 * sel[i]) << 24) | 0xFF0000);
+        Draw.rect(c, x, y, bw, px(38), px(10), ((int) (255 * sel[i]) << 24) | Config.accentRgb());
         hits.add(new Hit(x, y, bw, px(38), () -> { tab = i; scroll = 0; }));
     }
 
@@ -82,7 +82,7 @@ public class MenuScreen extends BaseScreen {
         }
         String name = client.getSession().getUsername();
         Draw.left(c, name, x + px(28), y + px(560), 18, u, 0xFFFFFFFF);
-        Draw.left(c, role(), x + px(28), y + px(595), 18, u, 0xFFFF0000);
+        Draw.left(c, role(), x + px(28), y + px(595), 18, u, Config.accent());
         Draw.left(c, TABS[tab], x + px(256), y + px(52), 40, u, 0xFFFFFFFF);
         content(c, x + px(256), y + px(96), px(520), y + px(600));
     }
@@ -107,25 +107,21 @@ public class MenuScreen extends BaseScreen {
         for (int k = 0; k < heads.length; k++) {
             int cx = x + px(k * 158), row = y + px(52), skip = scroll;
             Draw.rect(c, cx, y, px(150), px(660), px(14), 0xFF1A1A1A);
-            Draw.rect(c, cx + px(6), y + px(6), px(138), px(36), px(10), 0xFFFF0000);
+            Draw.rect(c, cx + px(6), y + px(6), px(138), px(36), px(10), Config.accent());
             Draw.text(c, heads[k], cx + px(75), y + px(24), 18, u, 0xFFFFFFFF);
             if (k == 0) {
                 Draw.logo(c, cx + px(45), row, px(60));
                 Draw.text(c, client.getSession().getUsername(), cx + px(75), row + px(84), 18, u, 0xFFFFFFFF);
-                Draw.text(c, role(), cx + px(75), row + px(112), 18, u, 0xFFFF0000);
+                Draw.text(c, role(), cx + px(75), row + px(112), 18, u, Config.accent());
                 Draw.rect(c, cx + px(8), row + px(134), px(134), px(40), px(10), 0xFF333333);
                 Draw.text(c, query.isEmpty() ? "Поиск..." : query, cx + px(75), row + px(154), 18, u, 0xFFCCCCCC);
             } else if (k == 3) {
                 button(c, "Сброс", cx + px(8), row, px(134), false, this::reset);
             } else if (k == 4) {
                 button(c, Config.STYLE_NAMES[Config.style], cx + px(8), row, px(134), true, this::nextStyle);
-                for (int i = 0; i < Config.THEMES.length; i++) {
-                    int t = i, ox = cx + px(18 + i * 28);
-                    Draw.circle(c, ox, row + px(72), px(i == Config.theme ? 15 : 11), Config.THEMES[i]);
-                    hits.add(new Hit(ox - px(15), row + px(57), px(30), px(30), () -> { Config.theme = t; Config.save(); }));
-                }
-                cell(c, 11, cx + px(6), row + px(100), px(138));
-                button(c, Config.LOGO_NAMES[Config.logoMode], cx + px(8), row + px(176), px(134), false, this::nextLogo);
+                cell(c, 11, cx + px(6), row + px(104), px(138));
+                cell(c, 23, cx + px(6), row + px(172), px(138));
+                button(c, Config.LOGO_NAMES[Config.logoMode], cx + px(8), row + px(52), px(134), false, this::nextLogo);
             } else {
                 for (int i = 0; i < Config.FEATURES.length; i++)
                     if (Config.FEATURES[i][0].equals(heads[k]) && Config.FEATURES[i][1].toLowerCase().contains(query.toLowerCase()))
@@ -155,16 +151,10 @@ public class MenuScreen extends BaseScreen {
             card(c, cx, row, cw, "Стиль меню", "Сейчас: " + Config.STYLE_NAMES[Config.style]);
             hits.add(new Hit(cx, row, cw, px(52), this::nextStyle));
             row += px(66);
-            Draw.left(c, "Цвет переключателей", cx + px(4), row + px(10), 18, u, 0xFF999999);
-            for (int i = 0; i < Config.THEMES.length; i++) {
-                int t = i, ox = cx + px(30 + i * 58), oy = row + px(52);
-                if (i == Config.theme) Draw.circle(c, ox, oy, px(27), 0xFFFFFFFF);
-                Draw.circle(c, ox, oy, px(22), Config.THEMES[i]);
-                hits.add(new Hit(ox - px(27), oy - px(27), px(54), px(54), () -> { Config.theme = t; Config.save(); }));
-            }
-            feature(c, 11, cx, row + px(92), cw);
-            card(c, cx, row + px(148), cw, "Change UI color", "Логотип: " + Config.LOGO_NAMES[Config.logoMode]);
-            hits.add(new Hit(cx, row + px(148), cw, px(52), this::nextLogo));
+            feature(c, 11, cx, row + px(56), cw);
+            feature(c, 23, cx, row + px(168), cw);
+            card(c, cx, row + px(112), cw, "Change UI color", "Цвет: " + Config.LOGO_NAMES[Config.logoMode]);
+            hits.add(new Hit(cx, row + px(112), cw, px(52), this::nextLogo));
         } else {
             int skip = scroll, total = 0;
             for (int i = 0; i < Config.FEATURES.length; i++)
@@ -217,7 +207,7 @@ public class MenuScreen extends BaseScreen {
     private void bindBox(DrawContext c, int i, int x, int y, int bw) {
         int key = Config.binds[i];
         String label = waiting == i ? "..." : key == 0 ? "bind" : keyName(key);
-        Draw.rect(c, x, y, bw, px(28), px(6), waiting == i ? 0xFFFF0000 : 0xFF444444);
+        Draw.rect(c, x, y, bw, px(28), px(6), waiting == i ? Config.accent() : 0xFF444444);
         Draw.text(c, label, x + bw / 2, y + px(14), 18, u * 0.8f, 0xFFFFFFFF);
         hits.add(new Hit(x, y, bw, px(28), () -> waiting = i));
     }
@@ -241,7 +231,7 @@ public class MenuScreen extends BaseScreen {
             return y + px(56);
         }
         knob[i] = ease(knob[i], Config.ON[i] ? 1 : 0, 16);
-        Draw.toggle(c, x + cw - px(70), y + px(11), px(56), px(30), knob[i], Config.THEMES[Config.theme]);
+        Draw.toggle(c, x + cw - px(70), y + px(11), px(56), px(30), knob[i], Config.accent());
         bindBox(c, i, x + cw - px(150), y + px(12), px(70)); // раньше в списке — важнее при клике
         if (i == 3) {
             hits.add(new Hit(x + cw - px(74), y, px(74), px(52), action(i)));
@@ -256,11 +246,11 @@ public class MenuScreen extends BaseScreen {
         Draw.rect(c, x, y, cw, px(62), px(10), 0xFF2A2A2A);
         Draw.text(c, name, x + cw / 2, y + px(16), Draw.width(name, 18, u) > cw - px(6) ? 9 : 18, u, 0xFFFFFFFF);
         if (!Config.toggleable(i)) {
-            Draw.text(c, value(i), x + cw / 2, y + px(45), 9, u, 0xFFFF5555);
+            Draw.text(c, value(i), x + cw / 2, y + px(45), 9, u, Config.accent());
             hits.add(new Hit(x, y, cw, px(62), action(i)));
         } else {
             knob[i] = ease(knob[i], Config.ON[i] ? 1 : 0, 16);
-            Draw.toggle(c, x + px(8), y + px(31), px(50), px(26), knob[i], Config.THEMES[Config.theme]);
+            Draw.toggle(c, x + px(8), y + px(31), px(50), px(26), knob[i], Config.accent());
             bindBox(c, i, x + cw - px(78), y + px(30), px(70));
             if (i == 3) hits.add(new Hit(x, y, cw, px(28), () -> popup = 2));
             hits.add(new Hit(x, y, cw, px(62), action(i)));
@@ -269,7 +259,7 @@ public class MenuScreen extends BaseScreen {
     }
 
     private void button(DrawContext c, String label, int x, int y, int bw, boolean active, Runnable run) {
-        Draw.rect(c, x, y, bw, px(44), px(10), active ? 0xFFFF0000 : over(x, y, bw, px(44)) ? 0xFF4A4A4A : 0xFF333333);
+        Draw.rect(c, x, y, bw, px(44), px(10), active ? Config.accent() : over(x, y, bw, px(44)) ? 0xFF4A4A4A : 0xFF333333);
         Draw.text(c, label, x + bw / 2, y + px(22), 18, u, 0xFFFFFFFF);
         hits.add(new Hit(x, y, bw, px(44), run));
     }
@@ -333,7 +323,7 @@ public class MenuScreen extends BaseScreen {
         for (int i = 0; i < Config.SKY_NAMES.length; i++) {
             int t = i, tx = x + px(20 + (i % 3) * 184), ty = y + px(60 + (i / 3) * 134);
             int tw = px(172), th = px(122);
-            if (Config.sky == i) Draw.rect(c, tx - px(4), ty - px(4), tw + px(8), th + px(8), px(14), 0xFFFF0000);
+            if (Config.sky == i) Draw.rect(c, tx - px(4), ty - px(4), tw + px(8), th + px(8), px(14), Config.accent());
             Draw.rect(c, tx, ty, tw, th, px(10), 0xFF333333);
             if (i >= 5 && i <= 7)
                 c.drawTexture(RenderPipelines.GUI_TEXTURED, Draw.id("textures/sky" + (i - 4) + ".png"),
@@ -369,7 +359,7 @@ public class MenuScreen extends BaseScreen {
     }
 
     private void tabIcon(DrawContext c, int i, int x, int y, int col) {
-        int bg = i == tab ? 0xFFFF0000 : 0xFF222222;
+        int bg = i == tab ? Config.accent() : 0xFF222222;
         switch (i) {
             case 0 -> {
                 Draw.circle(c, x - px(2), y - px(2), px(7), col);

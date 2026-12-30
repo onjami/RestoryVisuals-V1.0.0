@@ -84,6 +84,47 @@ public final class Sfx {
         });
     }
 
+    private static Clip music;
+    private static boolean loading;
+
+    /** Музыка играет по кругу, пока не открыт мир. */
+    public static void registerMusic() {
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            if (!Config.menuMusic || mc.world != null || mc.getOverlay() != null) {
+                if (music != null && music.isRunning()) music.stop();
+                return;
+            }
+            mc.getMusicTracker().stop(); // чтобы не играли две мелодии сразу
+            if (music == null) {
+                if (!loading) loadMusic(mc);
+                return;
+            }
+            float volume = Config.musicVolume / 100f * mc.options.getSoundVolumeOption(net.minecraft.sound.SoundCategory.MASTER).getValue().floatValue();
+            if (music.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
+                FloatControl gain = (FloatControl) music.getControl(FloatControl.Type.MASTER_GAIN);
+                float db = (float) (20 * Math.log10(Math.max(0.0001f, volume)));
+                gain.setValue(Math.max(gain.getMinimum(), Math.min(gain.getMaximum(), db)));
+            }
+            if (!music.isRunning()) music.loop(Clip.LOOP_CONTINUOUSLY);
+        });
+    }
+
+    private static void loadMusic(MinecraftClient mc) {
+        loading = true; // при ошибке повторно не пробуем
+        try {
+            Path file = FabricLoader.getInstance().getConfigDir().resolve("restorevisuals-menu.ogg");
+            try (var in = mc.getResourceManager().open(Draw.id("sounds/menu.ogg"))) {
+                Files.copy(in, file, StandardCopyOption.REPLACE_EXISTING);
+            }
+            new Thread(() -> {
+                try {
+                    Clip ready = load(file);
+                    mc.execute(() -> music = ready);
+                } catch (Exception e) { System.err.println("RestoreVisuals: " + e); }
+            }).start();
+        } catch (Exception e) { System.err.println("RestoreVisuals: " + e); }
+    }
+
     private static void custom(String file) {
         if (file.isEmpty()) return;
         try {

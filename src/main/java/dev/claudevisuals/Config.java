@@ -27,7 +27,10 @@ public final class Config {
         {"Visuals", "Hit Circle", "Круг под целью"},
         {"Visuals", "China Hat", "Видно от 3-го лица (F5)"}, {"HUD", "Modules", "Список включённого"},
         {"Cosmetics", "Angel Wings", "Видно от 3-го лица (F5)"},
-        {"Visuals", "Death Sound", ""}, {"Visuals", "Mini Map", "Карта справа сверху"}};
+        {"Visuals", "Death Sound", ""}, {"Visuals", "Mini Map", "Карта справа сверху"},
+        {"Themes", "Candy Sword", "Меч-леденец"}};
+    public static boolean menuMusic = true;
+    public static int musicVolume = 50;
     public static final String[] DEATH_NAMES = {"Выкл", "Huss huss huss", "Oh shit", "Иди нафиг", "Свой звук"};
     public static final String[] LOGO_NAMES = {"Красный", "Перелив", "Белый", "Голубой", "Фиолетовый", "Зеленый", "Желтый"};
     public static final int[] LOGO_COLORS = {0xFF0000, 0, 0xFFFFFF, 0x40D0FF, 0xB060FF, 0x34C759, 0xFFCC00};
@@ -84,6 +87,9 @@ public final class Config {
         } catch (NumberFormatException ignored) { }
         death = p.getProperty("death", "");
         deathFile = p.getProperty("deathFile", "");
+        menuMusic = Boolean.parseBoolean(p.getProperty("menuMusic", "true"));
+        try { musicVolume = Math.max(0, Math.min(100, Integer.parseInt(p.getProperty("musicVolume", "50")))); }
+        catch (NumberFormatException ignored) { }
         snow = Boolean.parseBoolean(p.getProperty("snow", "true"));
         try {
             deathSound = Math.floorMod(Integer.parseInt(p.getProperty("deathSound", "0")), DEATH_NAMES.length);
@@ -99,6 +105,8 @@ public final class Config {
         p.setProperty("death", death);
         p.setProperty("deathFile", deathFile);
         p.setProperty("snow", "" + snow);
+        p.setProperty("menuMusic", "" + menuMusic);
+        p.setProperty("musicVolume", "" + musicVolume);
         p.setProperty("deathSound", "" + deathSound);
         p.setProperty("logoMode", "" + logoMode);
         for (int i = 0; i < binds.length; i++) p.setProperty("bind" + i, "" + binds[i]);
@@ -124,6 +132,16 @@ public final class Config {
         if (i >= 7 && i <= 10) Optimizer.apply(i, ON[i]);
         save();
     }
+
+    /** Цвет всего интерфейса берётся из цвета логотипа. */
+    public static int accentRgb() {
+        if (logoMode == 1) return java.awt.Color.HSBtoRGB((System.currentTimeMillis() % 4000) / 4000f, 0.8f, 0.95f) & 0xFFFFFF;
+        if (logoMode == 2) return 0x8C8C94; // белый текст должен читаться
+        if (logoMode == 6) return 0xC99400;
+        return LOGO_COLORS[logoMode];
+    }
+
+    public static int accent() { return 0xFF000000 | accentRgb(); }
 
     public static int skyColor() { return sky == 4 ? skyRgb : SKY_COLORS[sky]; }
 

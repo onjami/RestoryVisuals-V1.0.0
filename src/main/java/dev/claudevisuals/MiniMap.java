@@ -50,6 +50,6 @@ public final class MiniMap {
         for (int i = 1; i <= 3; i++)
             Draw.circle(c, cx - (int) (Math.sin(yaw) * i * 5 * u), cy + (int) (Math.cos(yaw) * i * 5 * u),
                     Math.max(1, (int) (2 * u)), 0xFFFFFFFF);
-        Draw.circle(c, cx, cy, Math.max(2, (int) (5 * u)), 0xFFFF0000);
+        Draw.circle(c, cx, cy, Math.max(2, (int) (5 * u)), Config.accent());
     }
 }

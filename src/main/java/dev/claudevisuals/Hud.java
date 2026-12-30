@@ -69,7 +69,7 @@ public final class Hud {
         Draw.left(c, info, x + pad, y + (int) (46 * u), 18, u, 0xFFBBBBBB);
         float part = Math.max(0, Math.min(1, health / max));
         Draw.rect(c, x + pad, y + (int) (66 * u), width - pad * 2, (int) (10 * u), 2, 0xFF444444);
-        Draw.rect(c, x + pad, y + (int) (66 * u), (int) ((width - pad * 2) * part), (int) (10 * u), 2, 0xFFFF0000);
+        Draw.rect(c, x + pad, y + (int) (66 * u), (int) ((width - pad * 2) * part), (int) (10 * u), 2, Config.accent());
     }
 
     private static final java.util.Map<Integer, int[]> boxes = new java.util.HashMap<>();
@@ -88,7 +88,7 @@ public final class Hud {
         x = Math.max(0, Math.min(sw - w, x));
         y = Math.max(0, Math.min(sh - h, y));
         boxes.put(id, new int[]{x, y, w, h});
-        if (edit) Draw.rect(c, x - 3, y - 3, w + 6, h + 6, 10, 0x88FF0000);
+        if (edit) Draw.rect(c, x - 3, y - 3, w + 6, h + 6, 10, 0x88000000 | Config.accentRgb());
         return new int[]{x, y};
     }
 
@@ -149,7 +149,7 @@ public final class Hud {
             int[] at = place(c, mc, 19, (int) (12 * u), (int) (320 * u), width, high, edit);
             Draw.rect(c, at[0], at[1], width, high, (int) (8 * u), 0xE61A1A1A);
             for (int i = 0; i < names.size(); i++) {
-                Draw.rect(c, at[0], at[1] + (int) (6 * u) + i * line, (int) (4 * u), line, 0, Config.THEMES[Config.theme]);
+                Draw.rect(c, at[0], at[1] + (int) (6 * u) + i * line, (int) (4 * u), line, 0, Config.accent());
                 Draw.left(c, names.get(i), at[0] + (int) (14 * u), at[1] + (int) (6 * u) + i * line + line / 2, 18, u, 0xFFFFFFFF);
             }
         }
@@ -168,7 +168,7 @@ public final class Hud {
             for (int i = 0; i < 8; i++) {
                 float diff = ((i * 45 - heading) % 360 + 540) % 360 - 180;
                 if (Math.abs(diff) < 80) Draw.text(c, sides[i], cx + (int) (diff * 2.2f * u), top + (int) (18 * u),
-                        18, u, i == 0 ? 0xFFFF0000 : 0xFFFFFFFF);
+                        18, u, i == 0 ? Config.accent() : 0xFFFFFFFF);
             }
             String[] dead = Config.death.split(",");
             if (dead.length == 3 && dead[2].equals(mc.world.getRegistryKey().getValue().toString())) {
@@ -176,9 +176,9 @@ public final class Hud {
                 float bearing = (float) Math.toDegrees(Math.atan2(dx, -dz));
                 float diff = ((bearing - heading) % 360 + 540) % 360 - 180;
                 int mx = cx + (int) (Math.max(-80, Math.min(80, diff)) * 2.2f * u);
-                Draw.text(c, "X " + (int) Math.hypot(dx, dz) + "м", mx, top + (int) (54 * u), 18, u, 0xFFFF5555);
+                Draw.text(c, "X " + (int) Math.hypot(dx, dz) + "м", mx, top + (int) (54 * u), 18, u, Config.accent());
             }
-            Draw.rect(c, cx - 1, top + (int) (36 * u), 3, (int) (8 * u), 1, 0xFFFF0000);
+            Draw.rect(c, cx - 1, top + (int) (36 * u), 3, (int) (8 * u), 1, Config.accent());
         }
         panels(c, mc, u, edit);
         c.getMatrices().popMatrix();
