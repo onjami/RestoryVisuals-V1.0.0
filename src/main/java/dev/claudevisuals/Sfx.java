@@ -9,7 +9,8 @@ import net.minecraft.util.ActionResult;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.stb.STBVorbis;
 import org.lwjgl.system.MemoryStack;
-import org.lwjgl.system.libc.LibCStdlib;
+import org.lwjgl.stb.STBVorbisInfo;
+import org.lwjgl.system.MemoryUtil;
 import org.lwjgl.util.tinyfd.TinyFileDialogs;
 import javax.sound.sampled.*;
 import java.nio.*;
@@ -84,45 +85,23 @@ public final class Sfx {
         });
     }
 
-    private static Clip music;
-    private static boolean loading;
+    private static MenuMusic music;
 
-    /** Музыка играет по кругу, пока не открыт мир. */
+    /** Музыка меню идёт через звуковую систему игры потоком. */
     public static void registerMusic() {
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-            if (!Config.menuMusic || mc.world != null || mc.getOverlay() != null) {
-                if (music != null && music.isRunning()) music.stop();
+            var sounds = mc.getSoundManager();
+            if (!Config.menuMusic || Config.musicVolume == 0 || mc.world != null || mc.getOverlay() != null) {
+                if (music != null) sounds.stop(music);
+                music = null;
                 return;
             }
             mc.getMusicTracker().stop(); // чтобы не играли две мелодии сразу
-            if (music == null) {
-                if (!loading) loadMusic(mc);
-                return;
+            if (music == null || !sounds.isPlaying(music)) {
+                music = new MenuMusic();
+                sounds.play(music);
             }
-            float volume = Config.musicVolume / 100f * mc.options.getSoundVolumeOption(net.minecraft.sound.SoundCategory.MASTER).getValue().floatValue();
-            if (music.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
-                FloatControl gain = (FloatControl) music.getControl(FloatControl.Type.MASTER_GAIN);
-                float db = (float) (20 * Math.log10(Math.max(0.0001f, volume)));
-                gain.setValue(Math.max(gain.getMinimum(), Math.min(gain.getMaximum(), db)));
-            }
-            if (!music.isRunning()) music.loop(Clip.LOOP_CONTINUOUSLY);
         });
-    }
-
-    private static void loadMusic(MinecraftClient mc) {
-        loading = true; // при ошибке повторно не пробуем
-        try {
-            Path file = FabricLoader.getInstance().getConfigDir().resolve("restorevisuals-menu.ogg");
-            try (var in = mc.getResourceManager().open(Draw.id("sounds/menu.ogg"))) {
-                Files.copy(in, file, StandardCopyOption.REPLACE_EXISTING);
-            }
-            new Thread(() -> {
-                try {
-                    Clip ready = load(file);
-                    mc.execute(() -> music = ready);
-                } catch (Exception e) { System.err.println("RestoreVisuals: " + e); }
-            }).start();
-        } catch (Exception e) { System.err.println("RestoreVisuals: " + e); }
     }
 
     private static void custom(String file) {
@@ -147,14 +126,26 @@ public final class Sfx {
             return result;
         }
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            IntBuffer channels = stack.mallocInt(1), rate = stack.mallocInt(1);
-            ShortBuffer data = STBVorbis.stb_vorbis_decode_filename(file.toString(), channels, rate);
-            if (data == null) return null;
-            byte[] bytes = new byte[data.remaining() * 2];
-            ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().put(data);
-            LibCStdlib.free(data);
-            result.open(new AudioFormat(rate.get(0), 16, channels.get(0), true, false), bytes, 0, bytes.length);
-            return result;
+            IntBuffer error = stack.mallocInt(1);
+            long vorbis = STBVorbis.stb_vorbis_open_filename(file.toString(), error, null);
+            if (vorbis == 0L) return null;
+            ShortBuffer data = null;
+            try {
+                STBVorbisInfo info = STBVorbisInfo.malloc(stack);
+                STBVorbis.stb_vorbis_get_info(vorbis, info);
+                int channels = info.channels();
+                int samples = STBVorbis.stb_vorbis_stream_length_in_samples(vorbis);
+                if (samples <= 0 || samples > info.sample_rate() * 60) return null; // не длиннее минуты
+                data = MemoryUtil.memAllocShort(samples * channels);
+                int got = STBVorbis.stb_vorbis_get_samples_short_interleaved(vorbis, channels, data);
+                byte[] bytes = new byte[got * channels * 2];
+                ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().put(data.limit(got * channels));
+                result.open(new AudioFormat(info.sample_rate(), 16, channels, true, false), bytes, 0, bytes.length);
+                return result;
+            } finally {
+                if (data != null) MemoryUtil.memFree(data);
+                STBVorbis.stb_vorbis_close(vorbis);
+            }
         }
     }
 }
