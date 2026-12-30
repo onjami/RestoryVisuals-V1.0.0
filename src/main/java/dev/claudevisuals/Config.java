@@ -28,7 +28,9 @@ public final class Config {
         {"Visuals", "China Hat", "Видно от 3-го лица (F5)"}, {"HUD", "Modules", "Список включённого"},
         {"Cosmetics", "Angel Wings", "Видно от 3-го лица (F5)"},
         {"Visuals", "Death Sound", ""}, {"Visuals", "Mini Map", "Карта справа сверху"},
-        {"Themes", "Candy Sword", "Меч-леденец"}};
+        {"Themes", "Candy Sword", "Меч-леденец"},
+        {"Visuals", "Jump Circles", "Искры по земле после прыжка"}, {"Visuals", "Trails", "След за игроком (вид F5)"},
+        {"HUD", "Buttons Overlay", "Нажатые клавиши на экране"}};
     public static boolean menuMusic = true;
     public static int musicVolume = 50;
     public static final String[] DEATH_NAMES = {"Выкл", "Huss huss huss", "Oh shit", "Иди нафиг", "Свой звук"};

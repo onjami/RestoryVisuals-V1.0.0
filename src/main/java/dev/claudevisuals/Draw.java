@@ -43,6 +43,20 @@ public final class Draw {
         }
     }
 
+    /** Тёмное «тёплое стекло» с мягким свечением по краю; без размытия, поэтому дёшево. */
+    public static void panel(DrawContext c, int x, int y, int w, int h, int r, float tint, int a) {
+        int rgb = Config.accentRgb();
+        for (int i = 3; i >= 1; i--) rect(c, x - i * 3, y - i * 3, w + i * 6, h + i * 6, r + i * 3, 0x10000000 | rgb);
+        rect(c, x, y, w, h, r, (a << 24) | mix(0x17171A, rgb, tint));
+    }
+
+    public static int mix(int from, int to, float t) {
+        int out = 0;
+        for (int s = 0; s <= 16; s += 8)
+            out |= (int) ((from >> s & 255) + ((to >> s & 255) - (from >> s & 255)) * t) << s;
+        return out;
+    }
+
     public static void circle(DrawContext c, int cx, int cy, int r, int color) {
         rect(c, cx - r, cy - r, r * 2, r * 2, r, color);
     }

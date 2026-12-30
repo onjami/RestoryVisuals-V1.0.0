@@ -19,6 +19,7 @@ public class ClaudeVisuals implements ClientModInitializer {
         SkyImage.register();
         MiniMap.register();
         Sfx.registerMusic();
+        WorldFx.register();
         KeyBinding menu = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.claudevisuals.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT,
                 KeyBinding.Category.create(Identifier.of("claudevisuals", "main"))));

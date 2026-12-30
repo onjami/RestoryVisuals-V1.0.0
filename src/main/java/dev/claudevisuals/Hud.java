@@ -15,6 +15,25 @@ public final class Hud {
         HudElementRegistry.addLast(Draw.id("hud"), (c, tick) -> render(c));
     }
 
+    private static void keys(DrawContext c, MinecraftClient mc, float u, boolean edit) {
+        var o = mc.options;
+        int k = (int) (46 * u), g = (int) (5 * u), width = k * 3 + g * 2, height = k * 4 + g * 3;
+        int[] at = place(c, mc, 26, (int) (mc.getWindow().getFramebufferWidth() * 0.72f), (int) (12 * u), width, height, edit);
+        int x = at[0], y = at[1], half = (width - g) / 2;
+        key(c, "W", x + k + g, y, k, k, o.forwardKey.isPressed(), u);
+        key(c, "A", x, y + k + g, k, k, o.leftKey.isPressed(), u);
+        key(c, "S", x + k + g, y + k + g, k, k, o.backKey.isPressed(), u);
+        key(c, "D", x + (k + g) * 2, y + k + g, k, k, o.rightKey.isPressed(), u);
+        key(c, "LMB", x, y + (k + g) * 2, half, k, o.attackKey.isPressed(), u);
+        key(c, "RMB", x + half + g, y + (k + g) * 2, half, k, o.useKey.isPressed(), u);
+        key(c, "___", x, y + (k + g) * 3, width, k, o.jumpKey.isPressed(), u);
+    }
+
+    private static void key(DrawContext c, String label, int x, int y, int w, int h, boolean down, float u) {
+        Draw.rect(c, x, y, w, h, (int) (10 * u), down ? 0xE6000000 | Config.accentRgb() : 0xA0141418);
+        Draw.text(c, label, x + w / 2, y + h / 2, 18, u, 0xFFFFFFFF);
+    }
+
     private static void panels(DrawContext c, MinecraftClient mc, float u, boolean edit) {
         int sw = mc.getWindow().getFramebufferWidth(), sh = mc.getWindow().getFramebufferHeight();
         int pad = (int) (12 * u), radius = (int) (8 * u), back = 0xE61A1A1A;
@@ -125,6 +144,8 @@ public final class Hud {
         boolean edit = mc.currentScreen instanceof ChatScreen;
         drag(mc, edit);
         boxes.clear();
+        WorldFx.draw(c, mc, u);
+        if (Config.ON[26]) keys(c, mc, u, edit);
         String[] lines = new String[Config.FEATURES.length];
         lines[0] = "Restore Visuals";
         lines[1] = Config.now().format(DateTimeFormatter.ofPattern("HH:mm"));

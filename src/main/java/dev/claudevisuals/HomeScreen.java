@@ -30,7 +30,7 @@ public class HomeScreen extends BaseScreen {
 
     @Override
     protected void draw(DrawContext c) {
-        c.fill(0, 0, w, h, 0xFF1A1A1A);
+        c.fillGradient(0, 0, w, h, 0xFF000000 | Draw.mix(0x101014, Config.accentRgb(), 0.28f), 0xFF0B0B0E);
         if (greeting()) {
             float t = (System.currentTimeMillis() - start) / (float) GREETING;
             int a = (int) (255 * Math.max(0.02f, Math.min(1, Math.min(t * 3, (1 - t) * 3))));
@@ -58,15 +58,15 @@ public class HomeScreen extends BaseScreen {
             int lx = w / 2 - (ls + gap + Draw.width("Restore Visuals", 36, u)) / 2;
             Draw.logo(c, lx, h / 2 - px(215), ls);
             Draw.left(c, "Restore Visuals", lx + ls + gap, h / 2 - px(155), 36, u, 0xFFFFFFFF);
+            String[] labels = {"Играть", "Сеть", "Визуалы", "Настройки", "Выход"};
+            Draw.panel(c, w / 2 - px(330), h / 2 - px(80), px(660), px(178), px(24), 0.2f, 0xB0);
             for (int i = 0; i < 5; i++) {
-                int x = buttonX(i), y = h / 2 + (int) ((1 - lift) * px(60));
-                boolean hover = Math.hypot(mx - x, my - y) <= px(46);
-                hov[i] = ease(hov[i], hover ? 1 : 0, 14);
-                int r = px(46 + 8 * hov[i]);
-                int red = Config.accent();
-                if (hov[i] > 0.01f) Draw.circle(c, x, y, r + px(5 * hov[i]), 0x55000000 | Config.accentRgb());
-                Draw.circle(c, x, y, r, red);
-                icon(c, i, x, y, red);
+                int x = buttonX(i), y = h / 2 + (int) ((1 - lift) * px(30)), r = px(52);
+                hov[i] = ease(hov[i], over(x - r, h / 2 - r, r * 2, r * 2) ? 1 : 0, 14);
+                int bg = 0xFF000000 | Draw.mix(0x26262B, Config.accentRgb(), 0.15f + 0.85f * hov[i]);
+                Draw.rect(c, x - r, y - r, r * 2, r * 2, px(18), bg);
+                icon(c, i, x, y, bg);
+                Draw.text(c, labels[i], x, y + px(72), 18, u, 0xFFFFFFFF);
             }
             snow(c);
             Draw.rect(c, px(24), h - px(70), px(200), px(46), px(10), 0xFF2A2A2A);
@@ -80,16 +80,16 @@ public class HomeScreen extends BaseScreen {
         if (!Config.snow) return;
         if (flakes.size() < 70 && random.nextFloat() < dt * 25)
             flakes.add(new float[]{random.nextFloat() * w, -5, 80 + random.nextFloat() * 90, random.nextFloat() * 6});
-        int r = px(46), cy = h / 2, size = Math.max(2, px(5));
+        int r = px(52), top = h / 2 - r, size = Math.max(2, px(5));
         for (var it = flakes.iterator(); it.hasNext(); ) {
             float[] f = it.next();
             f[1] += f[2] * u * dt;
             boolean landed = f[1] > h;
-            if (!landed && Math.abs(f[1] - cy) < r + px(24)) for (int i = 0; i < 5; i++) {
+            if (!landed && Math.abs(f[1] - top) < px(30)) for (int i = 0; i < 5; i++) {
                 float dx = f[0] - buttonX(i);
-                if (Math.abs(dx) >= r * 0.92f) continue;
+                if (Math.abs(dx) >= r * 0.9f) continue;
                 int col = (int) ((dx + r) / (2f * r) * 12);
-                float surface = cy - (float) Math.sqrt(r * r - dx * dx) - piles[i][col];
+                float surface = top - piles[i][col];
                 if (f[1] >= surface && f[1] < surface + px(14)) {
                     for (int n = Math.max(1, col - 1); n <= Math.min(10, col + 1); n++)
                         piles[i][n] = Math.min(px(16), piles[i][n] + (n == col ? 2 : 1) * u);
@@ -103,9 +103,7 @@ public class HomeScreen extends BaseScreen {
             for (int col = 0; col < 12; col++) {
                 if (piles[i][col] < 1) continue;
                 int x0 = buttonX(i) - r + col * 2 * r / 12, x1 = buttonX(i) - r + (col + 1) * 2 * r / 12;
-                float dx = (x0 + x1) / 2f - buttonX(i);
-                int base = cy - (int) Math.sqrt(Math.max(0, r * r - dx * dx));
-                c.fill(x0, base - (int) piles[i][col], x1, base + px(4), 0xFFF4F8FF);
+                c.fill(x0, top - (int) piles[i][col], x1, top + px(3), 0xFFF4F8FF);
             }
     }
 
@@ -162,7 +160,7 @@ public class HomeScreen extends BaseScreen {
             return;
         }
         for (int i = 0; i < 5; i++) {
-            if (Math.hypot(mx - buttonX(i), my - h / 2) > px(46)) continue;
+            if (!over(buttonX(i) - px(52), h / 2 - px(52), px(104), px(104))) continue;
             Sfx.ui("click");
             switch (i) {
                 case 0 -> client.setScreen(new SubScreen(this, 0));
