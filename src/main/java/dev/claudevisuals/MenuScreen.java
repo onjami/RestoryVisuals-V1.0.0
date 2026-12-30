@@ -83,33 +83,45 @@ public class MenuScreen extends BaseScreen {
 
     private void side(DrawContext c, int lift) {
         if (tab < 2) tab = 2;
-        int x = w / 2 - px(470), y = h / 2 - px(330) + lift;
-        Draw.panel(c, x, y, px(940), px(660), px(24), 0.22f, 0xE6);
-        Draw.rect(c, x + px(8), y + px(8), px(224), px(644), px(18), 0x26000000);
-        Draw.logo(c, x + px(22), y + px(16), px(50));
-        Draw.left(c, "Restore", x + px(84), y + px(31), 18, u, 0xFFFFFFFF);
-        Draw.left(c, "Visuals", x + px(84), y + px(55), 18, u, Config.accent());
-        int ty = y + px(92);
+        int x = w / 2 - px(450), y = h / 2 - px(310) + lift;
+        Draw.panel(c, x, y, px(900), px(600), px(22), 0.34f, 0xD8);
+        // боковая колонка с логотипом
+        Draw.rect(c, x + px(8), y + px(8), px(232), px(584), px(16), 0x30000000);
+        Draw.rect(c, x + px(16), y + px(16), px(216), px(54), px(12), 0x40000000);
+        Draw.logo(c, x + px(34), y + px(22), px(42));
+        Draw.left(c, "Restore Visuals", x + px(84), y + px(43), 18, u, 0xFFFFFFFF);
+        int ty = y + px(86);
         for (int k = 0; k < ORDER.length; k++) {
             int i = ORDER[k];
             if (k == 0 || k == 5) {
-                Draw.left(c, k == 0 ? "Модули" : "Клиент", x + px(26), ty + px(14), 18, u, 0xFF8A8A90);
-                ty += px(34);
+                if (k == 0) Draw.rect(c, x + px(18), ty, px(212), px(36), px(9), 0x22FFFFFF);
+                Draw.rect(c, x + px(30), ty + px(11), px(14), px(14), px(4), Config.accent());
+                Draw.left(c, k == 0 ? "Modules" : "Client", x + px(56), ty + px(18), 18, u, 0xFFFFFFFF);
+                ty += px(42);
             }
             sel[i] = ease(sel[i], i == tab && query.isEmpty() ? 1 : 0, 14);
-            Draw.rect(c, x + px(18), ty, px(204), px(40), px(10), ((int) (110 * sel[i]) << 24) | Config.accentRgb());
-            tabIcon(c, i, x + px(40), ty + px(20), i == tab ? 0xFFFFFFFF : 0xFFB0B0B6);
-            Draw.left(c, TABS[i], x + px(60), ty + px(20), 18, u, i == tab ? 0xFFFFFFFF : 0xFFB0B0B6);
+            Draw.rect(c, x + px(44), ty, px(186), px(36), px(9), ((int) (90 * sel[i]) << 24) | Config.accentRgb());
+            c.fill(x + px(34), ty, x + px(34) + 2, ty + px(36), 0x40FFFFFF); // линия ветки
+            int color = i == tab && query.isEmpty() ? 0xFFFFFFFF : 0xFFC4B8B2;
+            tabIcon(c, i, x + px(62), ty + px(18), color);
+            Draw.left(c, TABS[i], x + px(82), ty + px(18), 18, u, color);
             int n = count(i);
-            if (n > 0 && i != 6) Draw.left(c, "" + n, x + px(198), ty + px(20), 18, u, 0xFF77777E);
-            hits.add(new Hit(x + px(18), ty, px(204), px(40), () -> { tab = i; scroll = 0; query = ""; }));
-            ty += px(44);
+            if (n > 0) Draw.left(c, "" + n, x + px(206), ty + px(18), 18, u, 0xFF9A8C84);
+            hits.add(new Hit(x + px(18), ty, px(212), px(36), () -> { tab = i; scroll = 0; query = ""; }));
+            ty += px(40);
         }
-        int cx = x + px(246);
-        Draw.rect(c, cx, y + px(18), px(466), px(44), px(12), 0x40000000);
-        Draw.left(c, query.isEmpty() ? "Поиск..." : query, cx + px(18), y + px(40), 18, u, query.isEmpty() ? 0xFF8A8A90 : 0xFFFFFFFF);
-        Draw.left(c, client.getSession().getUsername(), cx + px(484), y + px(30), 18, u, 0xFFFFFFFF);
-        Draw.left(c, role(), cx + px(484), y + px(52), 18, u, Config.accent());
+        // верхняя строка: поиск, ник, роль
+        int cx = x + px(254);
+        Draw.rect(c, cx, y + px(16), px(470), px(40), px(10), 0x40000000);
+        Draw.circle(c, cx + px(22), y + px(35), px(7), 0xFF9A8C84);
+        Draw.circle(c, cx + px(22), y + px(35), px(4), 0xFF2A201C);
+        Draw.left(c, query.isEmpty() ? "Поиск..." : query, cx + px(42), y + px(36), 18, u, query.isEmpty() ? 0xFF9A8C84 : 0xFFFFFFFF);
+        String name = client.getSession().getUsername();
+        int av = x + px(866);
+        Draw.circle(c, av, y + px(36), px(20), Config.accent());
+        Draw.text(c, name.substring(0, 1).toUpperCase(), av, y + px(36), 18, u, 0xFFFFFFFF);
+        Draw.left(c, name, av - px(30) - Draw.width(name, 18, u), y + px(27), 18, u, 0xFFFFFFFF);
+        Draw.left(c, role().toUpperCase(), av - px(30) - Draw.width(role().toUpperCase(), 14, u), y + px(47), 14, u, 0xFF9A8C84);
 
         var list = new ArrayList<Entry>();
         for (int i = 0; i < Config.FEATURES.length; i++) {
@@ -121,6 +133,8 @@ public class MenuScreen extends BaseScreen {
             if (tab == 5) {
                 list.add(0, new Entry("Стиль меню", "Сейчас: " + Config.STYLE_NAMES[Config.style], -1, this::nextStyle));
                 list.add(1, new Entry("Change UI color", "Сейчас: " + Config.LOGO_NAMES[Config.logoMode], -1, this::nextLogo));
+                list.add(2, new Entry("Шрифт", Config.smoothFont ? "Сейчас: гладкий" : "Сейчас: Minecraft", -1,
+                        () -> { Config.smoothFont = !Config.smoothFont; Config.save(); }));
             }
             if (tab == 4) list.add(new Entry("Сбросить всё", "Вернуть настройки по умолчанию", -1, this::reset));
             if (tab == 3) list.add(new Entry("Часовой пояс", Config.ZONES[Config.zone][1] + " "
@@ -129,41 +143,49 @@ public class MenuScreen extends BaseScreen {
         scroll = Math.max(0, Math.min(scroll, (list.size() + 1) / 2 - 5));
         for (int n = scroll * 2; n < Math.min(list.size(), scroll * 2 + 10); n++) {
             int slot = n - scroll * 2;
-            tile(c, list.get(n), cx + px((slot % 2) * 346), y + px(78 + (slot / 2) * 114));
+            tile(c, list.get(n), cx + px((slot % 2) * 320), y + px(70 + (slot / 2) * 103));
         }
     }
 
     private void tile(DrawContext c, Entry e, int x, int y) {
-        int tw = px(334), th = px(104), i = e.feature;
+        int tw = px(310), th = px(94), i = e.feature;
         boolean toggle = i >= 0 && Config.toggleable(i), on = toggle && Config.ON[i];
-        Draw.rect(c, x, y, tw, th, px(14), on ? 0x55000000 | Config.accentRgb() : over(x, y, tw, th) ? 0x30FFFFFF : 0x18FFFFFF);
-        Draw.left(c, e.title, x + px(16), y + px(20), 18, u, 0xFFFFFFFF);
+        Draw.rect(c, x, y, tw, th, px(12), on ? 0x50000000 | Config.accentRgb() : over(x, y, tw, th) ? 0x28FFFFFF : 0x12FFFFFF);
+        Draw.left(c, e.title, x + px(14), y + px(20), 18, u, on ? 0xFFFFFFFF : 0xFFD8CCC6);
         String line = "";
         int row = 0;
-        for (String word : e.desc.split(" ")) { // перенос описания, не больше двух строк
+        for (String word : e.desc.split(" ")) {
             String next = line.isEmpty() ? word : line + " " + word;
-            if (Draw.width(next, 18, u) > tw - px(32) && !line.isEmpty()) {
-                if (row == 0) Draw.left(c, line, x + px(16), y + px(48), 18, u, 0xFFA4A4AC);
+            if (Draw.width(next, 14, u) > tw - px(100) && !line.isEmpty()) {
+                if (row == 0) Draw.left(c, line, x + px(14), y + px(48), 14, u, 0xFF9A8C84);
                 row++;
                 line = word;
             } else line = next;
         }
-        if (row < 2) Draw.left(c, line, x + px(16), y + px(48 + row * 22), 18, u, 0xFFA4A4AC);
+        if (row < 2) Draw.left(c, line, x + px(14), y + px(48 + row * 20), 14, u, 0xFF9A8C84);
         if (toggle) {
             knob[i] = ease(knob[i], on ? 1 : 0, 16);
-            int ox = x + tw - px(24), oy = y + px(22);
-            Draw.circle(c, ox, oy, px(12), 0x55000000);
+            int ox = x + tw - px(22), oy = y + px(21);
+            Draw.rect(c, ox - px(11), oy - px(11), px(22), px(22), px(8), 0x60000000);
             if (knob[i] > 0.02f) {
-                Draw.circle(c, ox, oy, Math.round(px(12) * knob[i]), Config.accent());
+                int r = Math.round(px(11) * knob[i]);
+                Draw.rect(c, ox - r, oy - r, r * 2, r * 2, px(8), Config.accent());
                 Draw.circle(c, ox, oy, Math.round(px(4) * knob[i]), 0xFFFFFFFF);
             }
-            bindBox(c, i, x + tw - px(78), y + th - px(32), px(68)); // первым в списке нажатий
+            if (settings(i) != null) { // значок настроек: четыре уголка
+                int gx = x + tw - px(52), a = px(8), t = Math.max(1, px(2)), g = px(3);
+                for (int dx : new int[]{-1, 1}) for (int dy : new int[]{-1, 1}) {
+                    c.fill(Math.min(gx + dx * g, gx + dx * a), oy + dy * g, Math.max(gx + dx * g, gx + dx * a), oy + dy * g + t, 0xFFB8AAA2);
+                    c.fill(gx + dx * g, Math.min(oy + dy * g, oy + dy * a), gx + dx * g + t, Math.max(oy + dy * g, oy + dy * a), 0xFFB8AAA2);
+                }
+            }
+            bindBox(c, i, x + tw - px(70), y + th - px(34), px(60));
             if (settings(i) != null) {
-                hits.add(new Hit(x + tw - px(48), y, px(48), px(44), e.run));
+                hits.add(new Hit(x + tw - px(38), y, px(38), px(40), e.run));
                 hits.add(new Hit(x, y, tw, th, settings(i)));
                 return;
             }
-        } else if (i >= 0) Draw.left(c, ">", x + tw - px(28), y + px(22), 26, u, 0xFFFFFFFF);
+        } else if (i >= 0) Draw.left(c, ">", x + tw - px(26), y + px(21), 26, u, 0xFFD8CCC6);
         hits.add(new Hit(x, y, tw, th, e.run));
     }
 

@@ -32,7 +32,9 @@ public final class Config {
         {"Visuals", "Jump Circles", "Нажмите: цвет кругов"}, {"Visuals", "Trails", "След за игроком (вид F5)"},
         {"HUD", "Buttons Overlay", "Нажатые клавиши на экране"},
         {"Visuals", "Air Particles", ""}, {"Visuals", "Fog", "Нажмите: цвет тумана"},
-        {"Visuals", "Name Tag", "Ник над головой (F5)"}};
+        {"Visuals", "Name Tag", "Ник над головой (F5)"},
+        {"HUD", "Hotkeys", "Список ваших биндов"}};
+    public static boolean smoothFont = true;
     public static final String[] PARTICLE_NAMES = {"Выкл", "Сердечки", "Точки", "Звездочки"};
     public static final String[] COLOR_NAMES = {"Радуга", "Белый", "Красный", "Оранжевый", "Желтый", "Зеленый", "Голубой", "Синий", "Розовый"};
     private static final int[] COLORS = {0, 0xFFFFFF, 0xFF3030, 0xFF9020, 0xFFE030, 0x30E060, 0x40D0FF, 0x5060FF, 0xFF60C0};
@@ -44,8 +46,8 @@ public final class Config {
     public static boolean menuMusic = true;
     public static int musicVolume = 50;
     public static final String[] DEATH_NAMES = {"Выкл", "Huss huss huss", "Oh shit", "Иди нафиг", "Свой звук"};
-    public static final String[] LOGO_NAMES = {"Красный", "Перелив", "Белый", "Голубой", "Фиолетовый", "Зеленый", "Желтый"};
-    public static final int[] LOGO_COLORS = {0xFF0000, 0, 0xFFFFFF, 0x40D0FF, 0xB060FF, 0x34C759, 0xFFCC00};
+    public static final String[] LOGO_NAMES = {"Красный", "Перелив", "Белый", "Голубой", "Фиолетовый", "Зеленый", "Желтый", "Оранжевый"};
+    public static final int[] LOGO_COLORS = {0xFF0000, 0, 0xFFFFFF, 0x40D0FF, 0xB060FF, 0x34C759, 0xFFCC00, 0xFF8A3D};
     public static int deathSound = 0, logoMode = 0;
     public static String deathFile = "";
     public static boolean snow = true;
@@ -108,6 +110,7 @@ public final class Config {
         menuMusic = Boolean.parseBoolean(p.getProperty("menuMusic", "true"));
         try { musicVolume = Math.max(0, Math.min(100, Integer.parseInt(p.getProperty("musicVolume", "50")))); }
         catch (NumberFormatException ignored) { }
+        smoothFont = Boolean.parseBoolean(p.getProperty("smoothFont", "true"));
         snow = Boolean.parseBoolean(p.getProperty("snow", "true"));
         try {
             deathSound = Math.floorMod(Integer.parseInt(p.getProperty("deathSound", "0")), DEATH_NAMES.length);
@@ -127,6 +130,7 @@ public final class Config {
         p.setProperty("fogColor", "" + fogColor);
         p.setProperty("deathFile", deathFile);
         p.setProperty("snow", "" + snow);
+        p.setProperty("smoothFont", "" + smoothFont);
         p.setProperty("menuMusic", "" + menuMusic);
         p.setProperty("musicVolume", "" + musicVolume);
         p.setProperty("deathSound", "" + deathSound);

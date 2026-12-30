@@ -37,8 +37,9 @@ public final class Draw {
     /** Тёмное «тёплое стекло» с мягким свечением по краю; без размытия, поэтому дёшево. */
     public static void panel(DrawContext c, int x, int y, int w, int h, int r, float tint, int a) {
         int rgb = Config.accentRgb();
-        rect(c, x - 5, y - 5, w + 10, h + 10, r + 5, 0x28000000 | rgb);
-        rect(c, x, y, w, h, r, (a << 24) | mix(0x17171A, rgb, tint));
+        for (int i = 4; i >= 1; i--) rect(c, x - i * 4, y - i * 4, w + i * 8, h + i * 8, r + i * 4, 0x12000000 | rgb);
+        rect(c, x - 1, y - 1, w + 2, h + 2, r + 1, 0x70000000 | rgb);
+        rect(c, x, y, w, h, r, (a << 24) | mix(0x1E1815, rgb, tint));
     }
 
     public static int mix(int from, int to, float t) {
@@ -79,8 +80,17 @@ public final class Draw {
 
     private static int scale(int size, float u) { return Math.max(1, Math.round(size * u / 9f)); }
 
+    private static int face(int size) { return size <= 20 ? 18 : size <= 30 ? 26 : size <= 60 ? 40 : 140; }
+
+    private static net.minecraft.text.Text styled(String s, int size) {
+        return net.minecraft.text.Text.literal(s).setStyle(net.minecraft.text.Style.EMPTY.withFont(
+                new net.minecraft.text.StyleSpriteSource.Font(id("s" + face(size)))));
+    }
+
     public static int width(String s, int size, float u) {
-        return MinecraftClient.getInstance().textRenderer.getWidth(s) * scale(size, u);
+        var font = MinecraftClient.getInstance().textRenderer;
+        if (!Config.smoothFont) return font.getWidth(s) * scale(size, u);
+        return (int) (font.getWidth(styled(s, size)) * u * Math.max(14, size) / face(size));
     }
 
     /** Шрифт Minecraft, по центру. */
@@ -92,6 +102,15 @@ public final class Draw {
         int col = fade(color, 1), k = scale(size, u);
         if ((col >>> 24) < 8) return;
         var m = c.getMatrices();
+        if (Config.smoothFont) { // гладкий шрифт: базовая линия на y+7
+            float f = u * Math.max(14, size) / face(size);
+            m.pushMatrix();
+            m.translate(x, cy + face(size) * 0.36f * f);
+            m.scale(f, f);
+            c.drawText(MinecraftClient.getInstance().textRenderer, styled(s, size), 0, -7, col, false);
+            m.popMatrix();
+            return;
+        }
         m.pushMatrix();
         m.translate(x, cy - 4 * k);
         m.scale(k, k);
