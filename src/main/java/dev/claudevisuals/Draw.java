@@ -16,37 +16,28 @@ public final class Draw {
         return (a << 24) | (color & 0xFFFFFF);
     }
 
-    private static double inset(int row, int h, int r) {
-        int i = Math.min(row, h - 1 - row);
-        if (i >= r) return 0;
-        double dy = r - i - 0.5;
-        return r - Math.sqrt(r * r - dy * dy);
-    }
+    private static final Identifier CIRCLE = id("textures/circle.png");
 
-    private static void span(DrawContext c, int x, int y, int w, double in, int color) {
-        int full = (int) Math.ceil(in);
-        c.fill(x + full, y, x + w - full, y + 1, color);
-        if (full > 0) {
-            int edge = ((int) ((color >>> 24) * (full - in)) << 24) | (color & 0xFFFFFF);
-            c.fill(x + full - 1, y, x + full, y + 1, edge);
-            c.fill(x + w - full, y, x + w - full + 1, y + 1, edge);
-        }
-    }
-
+    /** Скруглённый прямоугольник всего из 7 элементов: три полосы и четыре угла из текстуры. */
     public static void rect(DrawContext c, int x, int y, int w, int h, int r, int color) {
         r = Math.min(r, Math.min(w, h) / 2);
         int col = fade(color, 1);
+        if ((col >>> 24) == 0) return;
+        if (r < 2) { c.fill(x, y, x + w, y + h, col); return; }
         c.fill(x, y + r, x + w, y + h - r, col);
-        for (int i = 0; i < r; i++) {
-            span(c, x, y + i, w, inset(i, h, r), col);
-            span(c, x, y + h - 1 - i, w, inset(i, h, r), col);
+        c.fill(x + r, y, x + w - r, y + r, col);
+        c.fill(x + r, y + h - r, x + w - r, y + h, col);
+        for (int k = 0; k < 4; k++) {
+            int right = k & 1, bottom = k >> 1;
+            c.drawTexture(RenderPipelines.GUI_TEXTURED, CIRCLE, x + right * (w - r), y + bottom * (h - r),
+                    right * 32f, bottom * 32f, r, r, 32, 32, 64, 64, col);
         }
     }
 
     /** Тёмное «тёплое стекло» с мягким свечением по краю; без размытия, поэтому дёшево. */
     public static void panel(DrawContext c, int x, int y, int w, int h, int r, float tint, int a) {
         int rgb = Config.accentRgb();
-        for (int i = 3; i >= 1; i--) rect(c, x - i * 3, y - i * 3, w + i * 6, h + i * 6, r + i * 3, 0x10000000 | rgb);
+        rect(c, x - 5, y - 5, w + 10, h + 10, r + 5, 0x28000000 | rgb);
         rect(c, x, y, w, h, r, (a << 24) | mix(0x17171A, rgb, tint));
     }
 

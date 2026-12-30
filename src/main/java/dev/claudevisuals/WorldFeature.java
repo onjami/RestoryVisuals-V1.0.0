@@ -65,7 +65,7 @@ public class WorldFeature<S extends LivingEntityRenderState, M extends EntityMod
     private static void sheet(MatrixStack.Entry e, VertexConsumer v, float half, float top, float bottom,
                               float flare, float lift, int rgb, int light) {
         float zt = 0.14f + flare * top / 1.05f + lift, zb = 0.14f + flare * bottom / 1.05f + lift;
-        float[][] q = {{-half, top, zt, 0, 0}, {half, top, zt, 1, 0}, {half, bottom, zb, 1, 1}, {-half, bottom, zb, 0, 1}};
+        float[][] q = {{-half, top, zt, 1, 0}, {half, top, zt, 0, 0}, {half, bottom, zb, 0, 1}, {-half, bottom, zb, 1, 1}};
         for (float[] p : q)
             v.vertex(e, p[0], p[1], p[2]).color(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, 255).texture(p[3], p[4])
                     .overlay(OverlayTexture.DEFAULT_UV).light(light).normal(e, 0, -1, 0);
@@ -84,10 +84,11 @@ public class WorldFeature<S extends LivingEntityRenderState, M extends EntityMod
 
     private static void quad(MatrixStack.Entry e, VertexConsumer v, float xa, float za, float xb, float zb,
                              float ua, float ub, int light) {
+        int tint = Config.color(Config.wingColor);
         float top = -0.35f, bottom = 1.05f;
         float[][] q = {{xa, top, za, ua, 0}, {xb, top, zb, ub, 0}, {xb, bottom, zb, ub, 1}, {xa, bottom, za, ua, 1}};
         for (float[] p : q)
-            v.vertex(e, p[0], p[1], p[2]).color(255, 255, 255, 255).texture(p[3], p[4])
+            v.vertex(e, p[0], p[1], p[2]).color(tint >> 16 & 255, tint >> 8 & 255, tint & 255, 255).texture(p[3], p[4])
                     .overlay(OverlayTexture.DEFAULT_UV).light(light).normal(e, 0, -1, 0);
     }
 

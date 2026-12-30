@@ -87,8 +87,8 @@ public class MenuScreen extends BaseScreen {
         Draw.panel(c, x, y, px(940), px(660), px(24), 0.22f, 0xE6);
         Draw.rect(c, x + px(8), y + px(8), px(224), px(644), px(18), 0x26000000);
         Draw.logo(c, x + px(22), y + px(16), px(50));
-        Draw.left(c, "RESTORE", x + px(84), y + px(31), 18, u, 0xFFFFFFFF);
-        Draw.left(c, "VISUALS", x + px(84), y + px(55), 18, u, Config.accent());
+        Draw.left(c, "Restore", x + px(84), y + px(31), 18, u, 0xFFFFFFFF);
+        Draw.left(c, "Visuals", x + px(84), y + px(55), 18, u, Config.accent());
         int ty = y + px(92);
         for (int k = 0; k < ORDER.length; k++) {
             int i = ORDER[k];
@@ -158,9 +158,9 @@ public class MenuScreen extends BaseScreen {
                 Draw.circle(c, ox, oy, Math.round(px(4) * knob[i]), 0xFFFFFFFF);
             }
             bindBox(c, i, x + tw - px(78), y + th - px(32), px(68)); // первым в списке нажатий
-            if (i == 3) {
+            if (settings(i) != null) {
                 hits.add(new Hit(x + tw - px(48), y, px(48), px(44), e.run));
-                hits.add(new Hit(x, y, tw, th, () -> popup = 2));
+                hits.add(new Hit(x, y, tw, th, settings(i)));
                 return;
             }
         } else if (i >= 0) Draw.left(c, ">", x + tw - px(28), y + px(22), 26, u, 0xFFFFFFFF);
@@ -268,7 +268,9 @@ public class MenuScreen extends BaseScreen {
         Config.ratio = Config.sky = Config.hit = Config.swing = Config.style = Config.theme = 0;
         Config.zone = 1;
         Config.pos.clear();
-        Config.deathSound = Config.logoMode = 0;
+        Config.deathSound = Config.logoMode = Config.particle = Config.jumpColor = 0;
+        Config.wingColor = 1;
+        Config.fogColor = 6;
         Config.snow = true;
         Config.save();
     }
@@ -281,7 +283,7 @@ public class MenuScreen extends BaseScreen {
 
     private String value(int i) {
         return i == 2 ? Config.RATIO_NAMES[Config.ratio] : i == 11 ? Config.SKY_NAMES[Config.sky]
-                : i == 12 ? Config.HIT_NAMES[Config.hit] : i == 21 ? Config.DEATH_NAMES[Config.deathSound] : Config.SWING_NAMES[Config.swing];
+                : i == 12 ? Config.HIT_NAMES[Config.hit] : i == 21 ? Config.DEATH_NAMES[Config.deathSound] : i == 27 ? Config.PARTICLE_NAMES[Config.particle] : Config.SWING_NAMES[Config.swing];
     }
 
     private void bindBox(DrawContext c, int i, int x, int y, int bw) {
@@ -299,7 +301,7 @@ public class MenuScreen extends BaseScreen {
 
     private Runnable action(int i) {
         if (i == 2) return () -> popup = 1;
-        if (!Config.toggleable(i)) return () -> popup = i == 21 ? 6 : i - 8;
+        if (!Config.toggleable(i)) return () -> popup = i == 27 ? 8 : i == 21 ? 6 : i - 8;
         return () -> { Config.flip(i); Sfx.ui(Config.ON[i] ? "on" : "off"); };
     }
 
@@ -313,9 +315,9 @@ public class MenuScreen extends BaseScreen {
         knob[i] = ease(knob[i], Config.ON[i] ? 1 : 0, 16);
         Draw.toggle(c, x + cw - px(70), y + px(11), px(56), px(30), knob[i], Config.accent());
         bindBox(c, i, x + cw - px(150), y + px(12), px(70)); // раньше в списке — важнее при клике
-        if (i == 3) {
+        if (settings(i) != null) {
             hits.add(new Hit(x + cw - px(74), y, px(74), px(52), action(i)));
-            hits.add(new Hit(x, y, cw - px(74), px(52), () -> popup = 2));
+            hits.add(new Hit(x, y, cw - px(74), px(52), settings(i)));
         } else hits.add(new Hit(x, y, cw, px(52), action(i)));
         return y + px(56);
     }
@@ -332,7 +334,7 @@ public class MenuScreen extends BaseScreen {
             knob[i] = ease(knob[i], Config.ON[i] ? 1 : 0, 16);
             Draw.toggle(c, x + px(8), y + px(31), px(50), px(26), knob[i], Config.accent());
             bindBox(c, i, x + cw - px(78), y + px(30), px(70));
-            if (i == 3) hits.add(new Hit(x, y, cw, px(28), () -> popup = 2));
+            if (settings(i) != null) hits.add(new Hit(x, y, cw, px(28), settings(i)));
             hits.add(new Hit(x, y, cw, px(62), action(i)));
         }
         return y + px(68);
@@ -349,6 +351,7 @@ public class MenuScreen extends BaseScreen {
         Draw.alpha = pop;
         c.fill(0, 0, w, h, 0x99000000);
         if (popup == 3) { skyPopup(c); return; }
+        if (popup >= 7) { picker(c); return; }
         int x = w / 2 - px(200), y = h / 2 - px(150) + (int) ((1 - pop) * px(24));
         Draw.rect(c, x, y, px(400), px(300), px(20), 0xFF262626);
         Draw.text(c, popup == 1 ? "Ratio" : popup == 2 ? "View model" : popup == 3 ? "SkyBox" : popup == 4 ? "Звуки удара" : popup == 6 ? "Death Sound" : "Swing Animation", w / 2, y + px(30), 26, u, 0xFFFFFFFF);
@@ -394,6 +397,47 @@ public class MenuScreen extends BaseScreen {
                 Config.save();
             });
         }
+    }
+
+    private int colorTarget;
+
+    /** Есть ли у функции отдельное окно настроек (клик по карточке). */
+    private Runnable settings(int i) {
+        if (i == 3) return () -> popup = 2;
+        if (i == 20 || i == 24 || i == 28) return () -> { colorTarget = i; popup = 7; };
+        return null;
+    }
+
+    private void picker(DrawContext c) {
+        int x = w / 2 - px(200), y = h / 2 - px(150) + (int) ((1 - pop) * px(24));
+        Draw.rect(c, x, y, px(400), px(300), px(20), 0xFF262626);
+        if (popup == 8) {
+            Draw.text(c, "Air Particles", w / 2, y + px(30), 26, u, 0xFFFFFFFF);
+            for (int i = 0; i < 4; i++) {
+                int t = i;
+                button(c, Config.PARTICLE_NAMES[i], x + px(40), y + px(64 + i * 54), px(320), Config.particle == i,
+                        () -> { Config.particle = t; Config.save(); popup = 0; });
+            }
+        } else {
+            Draw.text(c, colorTarget == 20 ? "Цвет крыльев" : colorTarget == 24 ? "Цвет кругов" : "Цвет тумана",
+                    w / 2, y + px(30), 26, u, 0xFFFFFFFF);
+            int current = colorTarget == 20 ? Config.wingColor : colorTarget == 24 ? Config.jumpColor : Config.fogColor;
+            for (int i = 0; i < 9; i++) {
+                int t = i, bx = x + px(20 + (i % 3) * 122), by = y + px(60 + (i / 3) * 76);
+                if (current == i) Draw.rect(c, bx - px(4), by - px(4), px(124), px(74), px(14), 0xFFFFFFFF);
+                Draw.rect(c, bx, by, px(116), px(66), px(12), 0xFF333333);
+                Draw.rect(c, bx + px(8), by + px(8), px(100), px(26), px(8), 0xFF000000 | Config.color(i));
+                Draw.text(c, Config.COLOR_NAMES[i], bx + px(58), by + px(50), 18, u * 0.8f, 0xFFFFFFFF);
+                hits.add(new Hit(bx, by, px(116), px(66), () -> {
+                    if (colorTarget == 20) Config.wingColor = t;
+                    else if (colorTarget == 24) Config.jumpColor = t;
+                    else Config.fogColor = t;
+                    Config.save();
+                }));
+            }
+        }
+        hits.add(new Hit(0, 0, w, Math.max(0, y), () -> popup = 0));
+        hits.add(new Hit(0, y + px(300), w, h, () -> popup = 0));
     }
 
     private void skyPopup(DrawContext c) {

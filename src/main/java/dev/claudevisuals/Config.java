@@ -25,12 +25,22 @@ public final class Config {
         {"HUD", "Inventory", "Ваш инвентарь"}, {"HUD", "Effects", "Действующие эффекты"},
         {"HUD", "Target Info", "Цель под прицелом"},
         {"Visuals", "Hit Circle", "Круг под целью"},
-        {"Visuals", "China Hat", "Видно от 3-го лица (F5)"}, {"HUD", "Modules", "Список включённого"},
-        {"Cosmetics", "Angel Wings", "Видно от 3-го лица (F5)"},
+        {"Cosmetics", "China Hat", "Видно от 3-го лица (F5)"}, {"HUD", "Modules", "Список включённого"},
+        {"Cosmetics", "Angel Wings", "Нажмите: цвет (вид F5)"},
         {"Visuals", "Death Sound", ""}, {"Visuals", "Mini Map", "Карта справа сверху"},
         {"Themes", "Candy Sword", "Меч-леденец"},
-        {"Visuals", "Jump Circles", "Искры по земле после прыжка"}, {"Visuals", "Trails", "След за игроком (вид F5)"},
-        {"HUD", "Buttons Overlay", "Нажатые клавиши на экране"}};
+        {"Visuals", "Jump Circles", "Нажмите: цвет кругов"}, {"Visuals", "Trails", "След за игроком (вид F5)"},
+        {"HUD", "Buttons Overlay", "Нажатые клавиши на экране"},
+        {"Visuals", "Air Particles", ""}, {"Visuals", "Fog", "Нажмите: цвет тумана"},
+        {"Visuals", "Name Tag", "Ник над головой (F5)"}};
+    public static final String[] PARTICLE_NAMES = {"Выкл", "Сердечки", "Точки", "Звездочки"};
+    public static final String[] COLOR_NAMES = {"Радуга", "Белый", "Красный", "Оранжевый", "Желтый", "Зеленый", "Голубой", "Синий", "Розовый"};
+    private static final int[] COLORS = {0, 0xFFFFFF, 0xFF3030, 0xFF9020, 0xFFE030, 0x30E060, 0x40D0FF, 0x5060FF, 0xFF60C0};
+    public static int particle = 0, jumpColor = 0, wingColor = 1, fogColor = 6;
+
+    public static int color(int index) {
+        return index == 0 ? java.awt.Color.HSBtoRGB((System.currentTimeMillis() % 5000) / 5000f, 0.7f, 1f) & 0xFFFFFF : COLORS[index];
+    }
     public static boolean menuMusic = true;
     public static int musicVolume = 50;
     public static final String[] DEATH_NAMES = {"Выкл", "Huss huss huss", "Oh shit", "Иди нафиг", "Свой звук"};
@@ -87,6 +97,12 @@ public final class Config {
             style = Math.floorMod(Integer.parseInt(p.getProperty("style", "0")), 3);
             for (int i = 0; i < binds.length; i++) binds[i] = Integer.parseInt(p.getProperty("bind" + i, "0"));
         } catch (NumberFormatException ignored) { }
+        try {
+            particle = Math.floorMod(Integer.parseInt(p.getProperty("particle", "0")), 4);
+            jumpColor = Math.floorMod(Integer.parseInt(p.getProperty("jumpColor", "0")), 9);
+            wingColor = Math.floorMod(Integer.parseInt(p.getProperty("wingColor", "1")), 9);
+            fogColor = Math.floorMod(Integer.parseInt(p.getProperty("fogColor", "6")), 9);
+        } catch (NumberFormatException ignored) { }
         death = p.getProperty("death", "");
         deathFile = p.getProperty("deathFile", "");
         menuMusic = Boolean.parseBoolean(p.getProperty("menuMusic", "true"));
@@ -105,6 +121,10 @@ public final class Config {
         p.setProperty("zone", "" + zone);
         p.setProperty("style", "" + style);
         p.setProperty("death", death);
+        p.setProperty("particle", "" + particle);
+        p.setProperty("jumpColor", "" + jumpColor);
+        p.setProperty("wingColor", "" + wingColor);
+        p.setProperty("fogColor", "" + fogColor);
         p.setProperty("deathFile", deathFile);
         p.setProperty("snow", "" + snow);
         p.setProperty("menuMusic", "" + menuMusic);
@@ -127,7 +147,7 @@ public final class Config {
         catch (Exception e) { System.err.println("ClaudeVisuals: не сохранено: " + e); }
     }
 
-    public static boolean toggleable(int i) { return i != 2 && (i < 11 || i > 13) && i != 21; }
+    public static boolean toggleable(int i) { return i != 2 && (i < 11 || i > 13) && i != 21 && i != 27; }
 
     public static void flip(int i) {
         ON[i] = !ON[i];
